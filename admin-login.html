@@ -131,14 +131,7 @@
             <p class="text-muted small mb-0">Shivam Pest Control Management System</p>
         </div>
 
-        <div class="p-4 pt-3">
-            <div class="demo-box mb-3 d-flex align-items-center justify-content-between">
-                <div>
-                    <i class="fas fa-key text-primary me-1"></i> Demo: <strong>admin</strong> / <strong>shiva123</strong>
-                </div>
-                <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2" onclick="fillAdminDemo()" style="font-size: 11px;">Auto Fill</button>
-            </div>
-
+        <div class="p-4 pt-4">
             <div id="adminLoginAlert" class="alert d-none py-2 px-3 small rounded-3 mb-3" role="alert"></div>
 
             <form id="pageLoginForm" onsubmit="handlePageLogin(event)">
@@ -206,11 +199,6 @@
             }
         }
 
-        function fillAdminDemo() {
-            document.getElementById("pageAdminUser").value = "admin";
-            document.getElementById("pageAdminPass").value = "shiva123";
-        }
-
         function handlePageLogin(event) {
             event.preventDefault();
             var username = document.getElementById("pageAdminUser").value.trim();
@@ -243,7 +231,7 @@
                     submitBtn.disabled = false;
                     submitBtn.innerHTML = '<i class="fas fa-sign-in-alt me-2"></i>Access Admin Dashboard';
                     alertBox.className = "alert alert-danger py-2 px-3 small rounded-3 mb-3";
-                    alertBox.innerHTML = '<i class="fas fa-exclamation-triangle me-1"></i> Invalid credentials. Try demo login: <strong>admin</strong> / <strong>shiva123</strong>';
+                    alertBox.innerHTML = '<i class="fas fa-exclamation-triangle me-1"></i> Invalid username or password. Please try again.';
                     alertBox.classList.remove("d-none");
                 }
             }, 700);
