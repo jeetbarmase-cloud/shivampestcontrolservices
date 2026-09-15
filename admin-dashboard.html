@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>Service Entries & Records - Shivam Pest Control Admin</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+
+    <!-- Google Web Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com/">
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+
+    <!-- Icon Font Stylesheet -->
+    <link href="./lib/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
+    <link href="./lib/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Customized Bootstrap Stylesheet -->
+    <link href="./css/bootstrap.min.css" rel="stylesheet">
+    <link href="./css/style.css" rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #0b140f;
+            color: #e2e8f0;
+            font-family: 'Open Sans', sans-serif;
+            min-height: 100vh;
+        }
+
+        .dashboard-header {
+            background: #112017;
+            border-bottom: 1px solid rgba(38, 212, 140, 0.25);
+            padding: 14px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .admin-card {
+            background: #13241b;
+            border: 1px solid rgba(38, 212, 140, 0.22);
+            border-radius: 14px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+        }
+
+        .card-header-custom {
+            background: #0d1a12;
+            border-bottom: 1px solid rgba(38, 212, 140, 0.22);
+            padding: 14px 20px;
+            border-top-left-radius: 14px;
+            border-top-right-radius: 14px;
+        }
+
+        .form-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #d1fae5;
+            margin-bottom: 5px;
+        }
+
+        .form-control-custom,
+        .form-select-custom {
+            background-color: #0b140f !important;
+            border: 1px solid rgba(38, 212, 140, 0.3) !important;
+            color: #ffffff !important;
+            border-radius: 8px;
+            padding: 9px 13px;
+            font-size: 14px;
+        }
+
+        .form-control-custom:focus,
+        .form-select-custom:focus {
+            border-color: #26D48C !important;
+            box-shadow: 0 0 0 0.2rem rgba(38, 212, 140, 0.25) !important;
+        }
+
+        .form-control-custom::placeholder {
+            color: #64748b;
+        }
+
+        .table-custom {
+            color: #e2e8f0;
+            margin-bottom: 0;
+        }
+
+        .table-custom th {
+            background: #0d1a12;
+            border-bottom: 2px solid rgba(38, 212, 140, 0.35);
+            color: #26D48C;
+            font-weight: 700;
+            padding: 12px 14px;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        .table-custom td {
+            background: #13241b;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 12px 14px;
+            vertical-align: middle;
+            font-size: 13.5px;
+        }
+
+        .table-custom tr:hover td {
+            background: #182e22;
+        }
+
+        .badge-service-tag {
+            background: rgba(38, 212, 140, 0.15);
+            color: #26D48C;
+            border: 1px solid rgba(38, 212, 140, 0.35);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .badge-paid {
+            background: rgba(16, 185, 129, 0.2);
+            color: #6ee7b7;
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            padding: 4px 9px;
+            border-radius: 20px;
+            font-size: 11.5px;
+            font-weight: 600;
+        }
+
+        .badge-pending {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            padding: 4px 9px;
+            border-radius: 20px;
+            font-size: 11.5px;
+            font-weight: 600;
+        }
+
+        .badge-partial {
+            background: rgba(245, 158, 11, 0.2);
+            color: #fcd34d;
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            padding: 4px 9px;
+            border-radius: 20px;
+            font-size: 11.5px;
+            font-weight: 600;
+        }
+
+        .badge-provider {
+            background: rgba(14, 165, 233, 0.15);
+            color: #7dd3fc;
+            border: 1px solid rgba(14, 165, 233, 0.35);
+            padding: 4px 9px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .stat-mini-card {
+            background: #0d1a12;
+            border: 1px solid rgba(38, 212, 140, 0.2);
+            border-radius: 10px;
+            padding: 12px 16px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header Navbar -->
+    <header class="dashboard-header">
+        <div class="container-fluid px-3 px-md-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center">
+                    <a href="index.html" class="d-flex align-items-center text-decoration-none me-3">
+                        <img src="img/logo.png" alt="Logo" style="height: 42px;" class="me-2">
+                        <h4 class="text-primary mb-0 fw-bold d-none d-sm-block">Shivam Pest <span class="text-white">Control</span></h4>
+                    </a>
+                    <span class="badge bg-dark border border-primary text-primary px-3 py-1 rounded-pill small">
+                        <i class="fas fa-shield-alt me-1"></i> Admin Portal
+                    </span>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <a href="index.html" class="btn btn-outline-light btn-sm rounded-pill px-3">
+                        <i class="fas fa-arrow-left me-1"></i> Back to Website
+                    </a>
+                    <button type="button" onclick="handleLogout()" class="btn btn-primary btn-sm rounded-pill px-3 text-dark fw-bold">
+                        <i class="fas fa-sign-out-alt me-1"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container-fluid px-3 px-md-4 py-4">
+        <!-- Summary Strip -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3">
+                <div class="stat-mini-card d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small text-uppercase fw-bold" style="font-size: 11px;">Total Entries</div>
+                        <h4 class="text-white fw-bold mb-0 mt-1" id="statTotalEntries">0</h4>
+                    </div>
+                    <i class="fas fa-clipboard-list fa-2x text-primary opacity-50"></i>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-mini-card d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small text-uppercase fw-bold" style="font-size: 11px;">Total Payments</div>
+                        <h4 class="text-white fw-bold mb-0 mt-1" id="statTotalPayment">₹0</h4>
+                    </div>
+                    <i class="fas fa-rupee-sign fa-2x text-primary opacity-50"></i>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-mini-card d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small text-uppercase fw-bold" style="font-size: 11px;">Paid Amount</div>
+                        <h4 class="text-success fw-bold mb-0 mt-1" id="statPaidAmount">₹0</h4>
+                    </div>
+                    <i class="fas fa-check-circle fa-2x text-success opacity-50"></i>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-mini-card d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small text-uppercase fw-bold" style="font-size: 11px;">Pending Amount</div>
+                        <h4 class="text-danger fw-bold mb-0 mt-1" id="statPendingAmount">₹0</h4>
+                    </div>
+                    <i class="fas fa-hourglass-half fa-2x text-danger opacity-50"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Left Side: New Entry Form -->
+            <div class="col-lg-4">
+                <div class="admin-card">
+                    <div class="card-header-custom d-flex justify-content-between align-items-center">
+                        <h5 class="text-white fw-bold mb-0" id="formHeaderTitle">
+                            <i class="fas fa-plus-circle text-primary me-2"></i>New Service Entry
+                        </h5>
+                        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 text-light small" onclick="resetEntryForm()">Reset</button>
+                    </div>
+                    <div class="p-3 p-md-4">
+                        <form id="serviceEntryForm" onsubmit="saveServiceEntry(event)">
+                            <input type="hidden" id="entryEditId" value="">
+
+                            <!-- Customer Name -->
+                            <div class="mb-3">
+                                <label class="form-label" for="customerName">
+                                    <i class="fas fa-user text-primary me-1"></i> Customer Name <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control form-control-custom" id="customerName" placeholder="Enter customer full name" required>
+                            </div>
+
+                            <!-- Customer Phone / Contact -->
+                            <div class="mb-3">
+                                <label class="form-label" for="customerPhone">
+                                    <i class="fas fa-phone-alt text-primary me-1"></i> Customer Phone
+                                </label>
+                                <input type="tel" class="form-control form-control-custom" id="customerPhone" placeholder="e.g. 9685591545">
+                            </div>
+
+                            <!-- Service Type -->
+                            <div class="mb-3">
+                                <label class="form-label" for="serviceType">
+                                    <i class="fas fa-spider text-primary me-1"></i> Service <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-select form-select-custom" id="serviceType" required>
+                                    <option value="" disabled selected>Select Service...</option>
+                                    <option value="Termite Treatment">Termite Treatment (दीमक नियंत्रण)</option>
+                                    <option value="Bed Bug Control">Bed Bug Control (खटमल नियंत्रण)</option>
+                                    <option value="Cockroach Control">Cockroach Control (कॉकरोच नियंत्रण)</option>
+                                    <option value="Rodent Control">Rodent / Rat Control (चूहा नियंत्रण)</option>
+                                    <option value="Mosquito Control">Mosquito & Fly Control (मच्छर नियंत्रण)</option>
+                                    <option value="Sanitization & Disinfection">Sanitization & Disinfection (सैनिटाइजेशन)</option>
+                                    <option value="Wood Borer Treatment">Wood Borer Treatment</option>
+                                    <option value="General Pest Control">General Pest Control</option>
+                                </select>
+                            </div>
+
+                            <!-- Service Date -->
+                            <div class="mb-3">
+                                <label class="form-label" for="serviceDate">
+                                    <i class="fas fa-calendar-alt text-primary me-1"></i> Service Date <span class="text-danger">*</span>
+                                </label>
+                                <input type="date" class="form-control form-control-custom" id="serviceDate" required>
+                            </div>
+
+                            <!-- Payment Amount & Status -->
+                            <div class="row g-2 mb-3">
+                                <div class="col-7">
+                                    <label class="form-label" for="paymentAmount">
+                                        <i class="fas fa-rupee-sign text-primary me-1"></i> Payment (₹) <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="number" min="0" step="50" class="form-control form-control-custom" id="paymentAmount" placeholder="Amount (₹)" required>
+                                </div>
+                                <div class="col-5">
+                                    <label class="form-label" for="paymentStatus">
+                                        Status <span class="text-danger">*</span>
+                                    </label>
+                                    <select class="form-select form-select-custom" id="paymentStatus" required>
+                                        <option value="Paid">Paid</option>
+                                        <option value="Pending">Pending</option>
+                                        <option value="Partial">Partial</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Who Gave Service (Technician / Staff) -->
+                            <div class="mb-4">
+                                <label class="form-label" for="serviceProvider">
+                                    <i class="fas fa-user-check text-primary me-1"></i> Who Gave Service (Technician / Staff) <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control form-control-custom" id="serviceProvider" placeholder="e.g. Shivam / Rajesh / Amit" required>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="d-grid gap-2">
+                                <button type="submit" id="saveEntryBtn" class="btn btn-primary fw-bold text-dark rounded-pill py-2">
+                                    <i class="fas fa-save me-1"></i> Save Service Entry
+                                </button>
+                                <button type="button" id="cancelEditBtn" class="btn btn-outline-secondary btn-sm text-light rounded-pill d-none" onclick="resetEntryForm()">
+                                    Cancel Edit
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Entries Table & Management -->
+            <div class="col-lg-8">
+                <div class="admin-card">
+                    <div class="card-header-custom d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <h5 class="text-white fw-bold mb-0">
+                            <i class="fas fa-list-alt text-primary me-2"></i>Service Records
+                        </h5>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <input type="text" id="tableSearch" onkeyup="filterEntries()" class="form-control form-control-sm form-control-custom" placeholder="Search customer, service, staff..." style="width: 200px;">
+                            <button class="btn btn-sm btn-success rounded-pill px-3 fw-bold" onclick="exportExcel()">
+                                <i class="fas fa-file-excel me-1"></i> Export Excel (.xlsx)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-custom align-middle" id="entriesTable">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Customer Name</th>
+                                    <th>Service</th>
+                                    <th>Service Date</th>
+                                    <th>Payment</th>
+                                    <th>Who Gave Service</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="entriesTableBody">
+                                <!-- Dynamic Rows Generated via JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div id="noEntriesMessage" class="text-center py-5 d-none text-muted">
+                        <i class="fas fa-clipboard fa-3x mb-3 text-secondary opacity-50"></i>
+                        <p class="mb-0">No service entries found. Use the form on the left to add a new record.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="./lib/jquery/3.6.4/jquery.min.js"></script>
+    <script src="./lib/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- SheetJS for real Excel (.xlsx) export -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script>
+        // Helper: Convert date string to DD-MM-YYYY (e.g. 15-09-2026)
+        function formatDateToDMY(dateStr) {
+            if (!dateStr) return '';
+            var str = String(dateStr).trim();
+            if (/^\d{2}-\d{2}-\d{4}$/.test(str)) {
+                return str;
+            }
+            if (/^\d{2}\/\d{2}\/\d{4}$/.test(str)) {
+                return str.replace(/\//g, '-');
+            }
+            if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
+                var p = str.split('-');
+                return `${p[2]}-${p[1]}-${p[0]}`;
+            }
+            if (/^\d{4}\/\d{2}\/\d{2}$/.test(str)) {
+                var p = str.split('/');
+                return `${p[2]}-${p[1]}-${p[0]}`;
+            }
+            return str;
+        }
+
+        // Helper: Convert DD-MM-YYYY to YYYY-MM-DD for HTML5 date input
+        function formatDateToYMD(dateStr) {
+            if (!dateStr) return '';
+            var str = String(dateStr).trim();
+            if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
+                return str;
+            }
+            if (/^\d{2}-\d{2}-\d{4}$/.test(str)) {
+                var p = str.split('-');
+                return `${p[2]}-${p[1]}-${p[0]}`;
+            }
+            if (/^\d{2}\/\d{2}\/\d{4}$/.test(str)) {
+                var p = str.split('/');
+                return `${p[2]}-${p[1]}-${p[0]}`;
+            }
+            return str;
+        }
+
+        // Default initial records in DD-MM-YYYY format
+        var DEFAULT_ENTRIES = [
+            {
+                id: "SP-101",
+                customerName: "Rajesh Sharma",
+                customerPhone: "9876543210",
+                serviceType: "Termite Treatment",
+                serviceDate: "15-09-2026",
+                paymentAmount: "3500",
+                paymentStatus: "Paid",
+                serviceProvider: "Shivam Patel"
+            },
+            {
+                id: "SP-102",
+                customerName: "Pooja Verma",
+                customerPhone: "9425123456",
+                serviceType: "Bed Bug Control",
+                serviceDate: "14-09-2026",
+                paymentAmount: "2200",
+                paymentStatus: "Paid",
+                serviceProvider: "Amit Kumar"
+            },
+            {
+                id: "SP-103",
+                customerName: "Anil Deshmukh",
+                customerPhone: "7898717067",
+                serviceType: "Cockroach Control",
+                serviceDate: "13-09-2026",
+                paymentAmount: "1500",
+                paymentStatus: "Pending",
+                serviceProvider: "Rajesh"
+            },
+            {
+                id: "SP-104",
+                customerName: "Sunil Kumar",
+                customerPhone: "9685591545",
+                serviceType: "Sanitization & Disinfection",
+                serviceDate: "12-09-2026",
+                paymentAmount: "1800",
+                paymentStatus: "Paid",
+                serviceProvider: "Shivam Patel"
+            }
+        ];
+
+        // Retrieve entries from localStorage and normalize date to DD-MM-YYYY
+        function getEntries() {
+            var stored = localStorage.getItem("shivam_service_entries");
+            var list = DEFAULT_ENTRIES;
+            if (stored) {
+                try {
+                    list = JSON.parse(stored);
+                } catch (e) {
+                    list = DEFAULT_ENTRIES;
+                }
+            }
+            var updated = false;
+            list.forEach(function(item) {
+                var normalized = formatDateToDMY(item.serviceDate);
+                if (item.serviceDate !== normalized) {
+                    item.serviceDate = normalized;
+                    updated = true;
+                }
+            });
+            if (updated) {
+                localStorage.setItem("shivam_service_entries", JSON.stringify(list));
+            }
+            return list;
+        }
+
+        // Save entries to localStorage
+        function setEntries(entries) {
+            localStorage.setItem("shivam_service_entries", JSON.stringify(entries));
+        }
+
+        // Set default date picker to today
+        document.addEventListener("DOMContentLoaded", function() {
+            var today = new Date().toISOString().split("T")[0];
+            document.getElementById("serviceDate").value = today;
+            renderEntriesTable();
+        });
+
+        function handleLogout() {
+            sessionStorage.removeItem("admin_logged_in");
+            sessionStorage.removeItem("admin_username");
+            window.location.href = "index.html";
+        }
+
+        function renderEntriesTable() {
+            var entries = getEntries();
+            var tbody = document.getElementById("entriesTableBody");
+            var noMsg = document.getElementById("noEntriesMessage");
+            tbody.innerHTML = "";
+
+            if (!entries || entries.length === 0) {
+                noMsg.classList.remove("d-none");
+                updateStats(0, 0, 0, 0);
+                return;
+            } else {
+                noMsg.classList.add("d-none");
+            }
+
+            var totalAmount = 0;
+            var paidAmount = 0;
+            var pendingAmount = 0;
+
+            entries.forEach(function(item, index) {
+                var amt = parseFloat(item.paymentAmount) || 0;
+                totalAmount += amt;
+
+                var statusBadge = '';
+                if (item.paymentStatus === 'Paid') {
+                    paidAmount += amt;
+                    statusBadge = `<span class="badge-paid"><i class="fas fa-check me-1"></i>Paid</span>`;
+                } else if (item.paymentStatus === 'Pending') {
+                    pendingAmount += amt;
+                    statusBadge = `<span class="badge-pending"><i class="fas fa-clock me-1"></i>Pending</span>`;
+                } else {
+                    paidAmount += (amt / 2);
+                    pendingAmount += (amt / 2);
+                    statusBadge = `<span class="badge-partial"><i class="fas fa-adjust me-1"></i>Partial</span>`;
+                }
+
+                var displayDate = formatDateToDMY(item.serviceDate);
+
+                var tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td class="text-muted fw-bold">${item.id || (index + 1)}</td>
+                    <td>
+                        <strong class="text-white">${escapeHtml(item.customerName)}</strong>
+                        ${item.customerPhone ? `<br><a href="tel:${escapeHtml(item.customerPhone)}" class="text-primary small text-decoration-none"><i class="fas fa-phone-alt me-1"></i>${escapeHtml(item.customerPhone)}</a>` : ''}
+                    </td>
+                    <td>
+                        <span class="badge-service-tag"><i class="fas fa-spider me-1"></i>${escapeHtml(item.serviceType)}</span>
+                    </td>
+                    <td>
+                        <span class="text-light fw-bold"><i class="fas fa-calendar-day me-1 text-primary"></i>${displayDate}</span>
+                    </td>
+                    <td>
+                        <strong class="text-white">₹${amt.toLocaleString('en-IN')}</strong>
+                        <div class="mt-1">${statusBadge}</div>
+                    </td>
+                    <td>
+                        <span class="badge-provider"><i class="fas fa-user-check me-1"></i>${escapeHtml(item.serviceProvider)}</span>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <button type="button" class="btn btn-sm btn-outline-light rounded-circle me-1" title="Edit Entry" onclick="editEntry('${item.id}')" style="width: 32px; height: 32px; padding: 0;">
+                            <i class="fas fa-pen small"></i>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-danger rounded-circle" title="Delete Entry" onclick="deleteEntry('${item.id}')" style="width: 32px; height: 32px; padding: 0;">
+                            <i class="fas fa-trash small"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            updateStats(entries.length, totalAmount, paidAmount, pendingAmount);
+        }
+
+        function updateStats(count, total, paid, pending) {
+            document.getElementById("statTotalEntries").textContent = count;
+            document.getElementById("statTotalPayment").textContent = '₹' + total.toLocaleString('en-IN');
+            document.getElementById("statPaidAmount").textContent = '₹' + paid.toLocaleString('en-IN');
+            document.getElementById("statPendingAmount").textContent = '₹' + pending.toLocaleString('en-IN');
+        }
+
+        function saveServiceEntry(event) {
+            event.preventDefault();
+            var editId = document.getElementById("entryEditId").value;
+            var customerName = document.getElementById("customerName").value.trim();
+            var customerPhone = document.getElementById("customerPhone").value.trim();
+            var serviceType = document.getElementById("serviceType").value;
+            var rawDate = document.getElementById("serviceDate").value;
+            var paymentAmount = document.getElementById("paymentAmount").value.trim();
+            var paymentStatus = document.getElementById("paymentStatus").value;
+            var serviceProvider = document.getElementById("serviceProvider").value.trim();
+
+            if (!customerName || !serviceType || !rawDate || !paymentAmount || !serviceProvider) {
+                alert("Please fill all required fields.");
+                return;
+            }
+
+            // Store in 15-09-2026 (DD-MM-YYYY) format
+            var serviceDate = formatDateToDMY(rawDate);
+
+            var entries = getEntries();
+
+            if (editId) {
+                // Update existing
+                var index = entries.findIndex(function(e) { return e.id === editId; });
+                if (index !== -1) {
+                    entries[index] = {
+                        id: editId,
+                        customerName: customerName,
+                        customerPhone: customerPhone,
+                        serviceType: serviceType,
+                        serviceDate: serviceDate,
+                        paymentAmount: paymentAmount,
+                        paymentStatus: paymentStatus,
+                        serviceProvider: serviceProvider
+                    };
+                }
+            } else {
+                // Add new
+                var newId = "SP-" + (Math.floor(100 + Math.random() * 900));
+                var newEntry = {
+                    id: newId,
+                    customerName: customerName,
+                    customerPhone: customerPhone,
+                    serviceType: serviceType,
+                    serviceDate: serviceDate,
+                    paymentAmount: paymentAmount,
+                    paymentStatus: paymentStatus,
+                    serviceProvider: serviceProvider
+                };
+                entries.unshift(newEntry);
+            }
+
+            setEntries(entries);
+            renderEntriesTable();
+            resetEntryForm();
+        }
+
+        function editEntry(id) {
+            var entries = getEntries();
+            var entry = entries.find(function(e) { return e.id === id; });
+            if (!entry) return;
+
+            document.getElementById("entryEditId").value = entry.id;
+            document.getElementById("customerName").value = entry.customerName;
+            document.getElementById("customerPhone").value = entry.customerPhone || "";
+            document.getElementById("serviceType").value = entry.serviceType;
+            // Set input date as YYYY-MM-DD for datepicker
+            document.getElementById("serviceDate").value = formatDateToYMD(entry.serviceDate);
+            document.getElementById("paymentAmount").value = entry.paymentAmount;
+            document.getElementById("paymentStatus").value = entry.paymentStatus;
+            document.getElementById("serviceProvider").value = entry.serviceProvider;
+
+            document.getElementById("formHeaderTitle").innerHTML = '<i class="fas fa-edit text-warning me-2"></i>Edit Service Entry';
+            document.getElementById("saveEntryBtn").innerHTML = '<i class="fas fa-check me-1"></i> Update Service Entry';
+            document.getElementById("cancelEditBtn").classList.remove("d-none");
+
+            // Scroll to form smoothly on mobile
+            document.getElementById("serviceEntryForm").scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function deleteEntry(id) {
+            if (!confirm("Are you sure you want to delete this service record?")) return;
+            var entries = getEntries();
+            entries = entries.filter(function(e) { return e.id !== id; });
+            setEntries(entries);
+            renderEntriesTable();
+        }
+
+        function resetEntryForm() {
+            document.getElementById("serviceEntryForm").reset();
+            document.getElementById("entryEditId").value = "";
+            var today = new Date().toISOString().split("T")[0];
+            document.getElementById("serviceDate").value = today;
+            document.getElementById("paymentStatus").value = "Paid";
+            document.getElementById("formHeaderTitle").innerHTML = '<i class="fas fa-plus-circle text-primary me-2"></i>New Service Entry';
+            document.getElementById("saveEntryBtn").innerHTML = '<i class="fas fa-save me-1"></i> Save Service Entry';
+            document.getElementById("cancelEditBtn").classList.add("d-none");
+        }
+
+        function filterEntries() {
+            var query = document.getElementById("tableSearch").value.toLowerCase();
+            var rows = document.querySelectorAll("#entriesTableBody tr");
+            rows.forEach(function(row) {
+                var text = row.textContent.toLowerCase();
+                row.style.display = text.indexOf(query) > -1 ? "" : "none";
+            });
+        }
+
+        // Export directly in Microsoft Excel (.xlsx / .xls) format with DD-MM-YYYY date format
+        function exportExcel() {
+            var entries = getEntries();
+            if (!entries || entries.length === 0) {
+                alert("No records to export.");
+                return;
+            }
+
+            // Check if SheetJS library is loaded
+            if (typeof XLSX !== "undefined") {
+                var excelData = entries.map(function(e, idx) {
+                    var amt = parseFloat(e.paymentAmount) || 0;
+                    return {
+                        "S.No": idx + 1,
+                        "Record ID": e.id,
+                        "Customer Name": e.customerName,
+                        "Customer Phone": e.customerPhone || "N/A",
+                        "Service Type": e.serviceType,
+                        "Service Date": formatDateToDMY(e.serviceDate),
+                        "Payment (INR)": amt,
+                        "Payment Status": e.paymentStatus,
+                        "Who Gave Service": e.serviceProvider
+                    };
+                });
+
+                var ws = XLSX.utils.json_to_sheet(excelData);
+
+                // Set generous column widths
+                ws['!cols'] = [
+                    { wch: 8 },   // S.No
+                    { wch: 14 },  // Record ID
+                    { wch: 24 },  // Customer Name
+                    { wch: 16 },  // Customer Phone
+                    { wch: 30 },  // Service Type
+                    { wch: 16 },  // Service Date (DD-MM-YYYY)
+                    { wch: 18 },  // Payment (INR)
+                    { wch: 16 },  // Payment Status
+                    { wch: 24 }   // Who Gave Service
+                ];
+
+                var wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, "Service Records");
+                XLSX.writeFile(wb, "shivam_pest_control_service_records.xlsx");
+            } else {
+                // Native Excel XML (.xls) Fallback
+                var excelXml = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">';
+                excelXml += '<head><meta charset="utf-8"><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Service Records</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]--></head><body>';
+                excelXml += '<table border="1"><thead><tr style="background-color:#26D48C;color:#000;font-weight:bold;">';
+                excelXml += '<th>S.No</th><th>Record ID</th><th>Customer Name</th><th>Customer Phone</th><th>Service Type</th><th>Service Date</th><th>Payment (INR)</th><th>Payment Status</th><th>Who Gave Service</th>';
+                excelXml += '</tr></thead><tbody>';
+
+                entries.forEach(function(e, idx) {
+                    excelXml += '<tr>';
+                    excelXml += `<td>${idx + 1}</td>`;
+                    excelXml += `<td>${escapeHtml(e.id)}</td>`;
+                    excelXml += `<td>${escapeHtml(e.customerName)}</td>`;
+                    excelXml += `<td>${escapeHtml(e.customerPhone || 'N/A')}</td>`;
+                    excelXml += `<td>${escapeHtml(e.serviceType)}</td>`;
+                    excelXml += `<td>${escapeHtml(formatDateToDMY(e.serviceDate))}</td>`;
+                    excelXml += `<td>${e.paymentAmount}</td>`;
+                    excelXml += `<td>${escapeHtml(e.paymentStatus)}</td>`;
+                    excelXml += `<td>${escapeHtml(e.serviceProvider)}</td>`;
+                    excelXml += '</tr>';
+                });
+
+                excelXml += '</tbody></table></body></html>';
+
+                var blob = new Blob([excelXml], { type: 'application/vnd.ms-excel;charset=utf-8' });
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement("a");
+                a.href = url;
+                a.download = "shivam_pest_control_service_records.xls";
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            }
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+
+</html>
