@@ -198,6 +198,30 @@
     </header>
 
     <div class="container-fluid px-3 px-md-4 py-4">
+        <!-- Excel Database Sync Status Strip -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center p-2 px-3 rounded-3 mb-4 border border-success border-opacity-25" style="background: #0d1a12 !important;">
+            <div class="d-flex align-items-center flex-wrap gap-2">
+                <span id="dbStatusBadge" class="badge bg-success text-dark px-3 py-2 rounded-pill font-monospace fw-bold">
+                    <i class="fas fa-file-excel me-1"></i> Excel Database: <span id="dbFileName">service_database.xlsx</span>
+                </span>
+                <span id="dbSyncStatusText" class="text-light small opacity-75">
+                    <i class="fas fa-check-circle text-success small me-1"></i> Auto-saving records directly to project Excel file.
+                </span>
+            </div>
+            <div class="d-flex align-items-center gap-2 mt-2 mt-md-0 flex-wrap">
+                <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3" onclick="syncFromExcelBackend(true)" title="Fetch latest data from Excel file">
+                    <i class="fas fa-sync-alt me-1" id="syncIcon"></i> Reload Excel DB
+                </button>
+                <a href="/api/download_database" download="service_database.xlsx" class="btn btn-success btn-sm rounded-pill px-3 fw-bold" id="downloadDbBtn" title="Download the live Excel database file">
+                    <i class="fas fa-download me-1"></i> Download .xlsx
+                </a>
+                <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3 text-light" onclick="triggerExcelUpload()" title="Upload and replace with an existing Excel file">
+                    <i class="fas fa-upload me-1"></i> Upload .xlsx
+                </button>
+                <input type="file" id="excelUploadInput" accept=".xlsx,.xls" style="display:none;" onchange="handleExcelUpload(event)">
+            </div>
+        </div>
+
         <!-- Summary Strip -->
         <div class="row g-3 mb-4">
             <div class="col-6 col-md-3">
@@ -498,17 +522,74 @@
             localStorage.setItem("shivam_service_entries", JSON.stringify(entries));
         }
 
-        // Set default date picker to today
+        // Set default date picker to today and sync from Excel DB
         document.addEventListener("DOMContentLoaded", function() {
             var today = new Date().toISOString().split("T")[0];
-            document.getElementById("serviceDate").value = today;
-            renderEntriesTable();
+            var dateElem = document.getElementById("serviceDate");
+            if (dateElem) dateElem.value = today;
+
+            // Attempt to fetch from Excel database backend first, fallback to localStorage
+            syncFromExcelBackend(false);
         });
 
         function handleLogout() {
             sessionStorage.removeItem("admin_logged_in");
             sessionStorage.removeItem("admin_username");
             window.location.href = "index.html";
+        }
+
+        // Fetch records directly from service_database.xlsx via Flask API
+        async function syncFromExcelBackend(showNotice) {
+            var syncIcon = document.getElementById("syncIcon");
+            if (syncIcon) syncIcon.classList.add("fa-spin");
+
+            var badge = document.getElementById("dbStatusBadge");
+            var statusText = document.getElementById("dbSyncStatusText");
+
+            try {
+                var response = await fetch('/api/records', { cache: 'no-store' });
+                if (response.ok) {
+                    var result = await response.json();
+                    if (result.status === "success" && Array.isArray(result.data)) {
+                        setEntries(result.data);
+                        if (badge) {
+                            if (result.source === "firebase_firestore") {
+                                badge.className = "badge bg-success text-dark px-3 py-2 rounded-pill font-monospace fw-bold";
+                                badge.innerHTML = '<i class="fas fa-fire me-1"></i> Database: <strong>Firebase Firestore</strong> <span class="badge bg-light text-success ms-1">Live</span>';
+                            } else {
+                                badge.className = "badge bg-success text-dark px-3 py-2 rounded-pill font-monospace fw-bold";
+                                badge.innerHTML = '<i class="fas fa-file-excel me-1"></i> Excel Database: <strong>service_database.xlsx</strong> <span class="badge bg-light text-success ms-1">Active</span>';
+                            }
+                        }
+                        if (statusText) {
+                            statusText.innerHTML = result.source === "firebase_firestore"
+                                ? '<i class="fas fa-check-circle text-success small me-1"></i> Connected to live Firebase Firestore database.'
+                                : '<i class="fas fa-check-circle text-success small me-1"></i> Connected to project Excel database file.';
+                        }
+                        renderEntriesTable();
+                        if (showNotice) {
+                            alert("Successfully refreshed " + result.data.length + " records directly from service_database.xlsx!");
+                        }
+                    }
+                } else {
+                    throw new Error("Backend response not ok: " + response.status);
+                }
+            } catch (err) {
+                console.warn("[Excel DB] Could not reach /api/records, operating in offline/localStorage mode:", err);
+                if (badge) {
+                    badge.className = "badge bg-warning text-dark px-3 py-2 rounded-pill font-monospace fw-bold";
+                    badge.innerHTML = '<i class="fas fa-database me-1"></i> Local Storage Mode (Start python app.py for Live Excel Sync)';
+                }
+                if (statusText) {
+                    statusText.innerHTML = '<i class="fas fa-info-circle text-warning small me-1"></i> Run <code>python app.py</code> to sync directly with service_database.xlsx';
+                }
+                renderEntriesTable();
+                if (showNotice) {
+                    alert("Could not connect to Python backend server. Data is loaded from local storage cache. To sync directly with your Excel file, make sure 'python app.py' is running.");
+                }
+            } finally {
+                if (syncIcon) syncIcon.classList.remove("fa-spin");
+            }
         }
 
         function renderEntriesTable() {
@@ -548,12 +629,20 @@
 
                 var displayDate = formatDateToDMY(item.serviceDate);
 
+                // Provider badge: special styling for website inquiries
+                var providerBadge = '';
+                if (item.serviceProvider && item.serviceProvider.toLowerCase().includes('inquiry')) {
+                    providerBadge = `<span class="badge bg-warning text-dark"><i class="fas fa-globe me-1"></i>${escapeHtml(item.serviceProvider)}</span>`;
+                } else {
+                    providerBadge = `<span class="badge-provider"><i class="fas fa-user-check me-1"></i>${escapeHtml(item.serviceProvider || 'Staff')}</span>`;
+                }
+
                 var tr = document.createElement("tr");
                 tr.innerHTML = `
-                    <td class="text-muted fw-bold">${item.id || (index + 1)}</td>
+                    <td class="text-muted fw-bold">${escapeHtml(item.id || (index + 1))}</td>
                     <td>
                         <strong class="text-white">${escapeHtml(item.customerName)}</strong>
-                        ${item.customerPhone ? `<br><a href="tel:${escapeHtml(item.customerPhone)}" class="text-primary small text-decoration-none"><i class="fas fa-phone-alt me-1"></i>${escapeHtml(item.customerPhone)}</a>` : ''}
+                        ${item.customerPhone && item.customerPhone !== 'N/A' ? `<br><a href="tel:${escapeHtml(item.customerPhone)}" class="text-primary small text-decoration-none"><i class="fas fa-phone-alt me-1"></i>${escapeHtml(item.customerPhone)}</a>` : ''}
                     </td>
                     <td>
                         <span class="badge-service-tag"><i class="fas fa-spider me-1"></i>${escapeHtml(item.serviceType)}</span>
@@ -566,7 +655,7 @@
                         <div class="mt-1">${statusBadge}</div>
                     </td>
                     <td>
-                        <span class="badge-provider"><i class="fas fa-user-check me-1"></i>${escapeHtml(item.serviceProvider)}</span>
+                        ${providerBadge}
                     </td>
                     <td class="text-end text-nowrap">
                         <button type="button" class="btn btn-sm btn-outline-light rounded-circle me-1" title="Edit Entry" onclick="editEntry('${item.id}')" style="width: 32px; height: 32px; padding: 0;">
@@ -590,7 +679,7 @@
             document.getElementById("statPendingAmount").textContent = '₹' + pending.toLocaleString('en-IN');
         }
 
-        function saveServiceEntry(event) {
+        async function saveServiceEntry(event) {
             event.preventDefault();
             var editId = document.getElementById("entryEditId").value;
             var customerName = document.getElementById("customerName").value.trim();
@@ -606,45 +695,59 @@
                 return;
             }
 
-            // Store in 15-09-2026 (DD-MM-YYYY) format
             var serviceDate = formatDateToDMY(rawDate);
+            var saveBtn = document.getElementById("saveEntryBtn");
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Saving to Excel DB...';
 
+            var payload = {
+                id: editId || undefined,
+                customerName: customerName,
+                customerPhone: customerPhone,
+                serviceType: serviceType,
+                serviceDate: serviceDate,
+                paymentAmount: paymentAmount,
+                paymentStatus: paymentStatus,
+                serviceProvider: serviceProvider
+            };
+
+            // Also update localStorage immediately for instant UI response
             var entries = getEntries();
-
             if (editId) {
-                // Update existing
                 var index = entries.findIndex(function(e) { return e.id === editId; });
                 if (index !== -1) {
-                    entries[index] = {
-                        id: editId,
-                        customerName: customerName,
-                        customerPhone: customerPhone,
-                        serviceType: serviceType,
-                        serviceDate: serviceDate,
-                        paymentAmount: paymentAmount,
-                        paymentStatus: paymentStatus,
-                        serviceProvider: serviceProvider
-                    };
+                    entries[index] = Object.assign({}, entries[index], payload);
                 }
             } else {
-                // Add new
-                var newId = "SP-" + (Math.floor(100 + Math.random() * 900));
-                var newEntry = {
-                    id: newId,
-                    customerName: customerName,
-                    customerPhone: customerPhone,
-                    serviceType: serviceType,
-                    serviceDate: serviceDate,
-                    paymentAmount: paymentAmount,
-                    paymentStatus: paymentStatus,
-                    serviceProvider: serviceProvider
-                };
-                entries.unshift(newEntry);
+                var tempId = "SP-" + (Math.floor(100 + Math.random() * 900));
+                payload.id = tempId;
+                entries.unshift(payload);
             }
-
             setEntries(entries);
             renderEntriesTable();
-            resetEntryForm();
+
+            // Send to Python Flask Excel DB API
+            try {
+                var url = editId ? ('/api/records/' + encodeURIComponent(editId)) : '/api/records';
+                var method = editId ? 'PUT' : 'POST';
+                var res = await fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) {
+                    var data = await res.json();
+                    console.log("[Excel DB] Saved successfully to service_database.xlsx:", data);
+                    // Re-sync to get official record IDs and formatting
+                    syncFromExcelBackend(false);
+                }
+            } catch (err) {
+                console.warn("[Excel DB] Saved to local storage, backend sync unavailable:", err);
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = '<i class="fas fa-save me-1"></i> Save Service Entry';
+                resetEntryForm();
+            }
         }
 
         function editEntry(id) {
@@ -656,7 +759,6 @@
             document.getElementById("customerName").value = entry.customerName;
             document.getElementById("customerPhone").value = entry.customerPhone || "";
             document.getElementById("serviceType").value = entry.serviceType;
-            // Set input date as YYYY-MM-DD for datepicker
             document.getElementById("serviceDate").value = formatDateToYMD(entry.serviceDate);
             document.getElementById("paymentAmount").value = entry.paymentAmount;
             document.getElementById("paymentStatus").value = entry.paymentStatus;
@@ -666,16 +768,64 @@
             document.getElementById("saveEntryBtn").innerHTML = '<i class="fas fa-check me-1"></i> Update Service Entry';
             document.getElementById("cancelEditBtn").classList.remove("d-none");
 
-            // Scroll to form smoothly on mobile
             document.getElementById("serviceEntryForm").scrollIntoView({ behavior: 'smooth' });
         }
 
-        function deleteEntry(id) {
-            if (!confirm("Are you sure you want to delete this service record?")) return;
+        async function deleteEntry(id) {
+            if (!confirm("Are you sure you want to delete this service record from Excel database?")) return;
+            
+            // Remove from local cache immediately
             var entries = getEntries();
             entries = entries.filter(function(e) { return e.id !== id; });
             setEntries(entries);
             renderEntriesTable();
+
+            // Delete from service_database.xlsx on backend
+            try {
+                var res = await fetch('/api/records/' + encodeURIComponent(id), { method: 'DELETE' });
+                if (res.ok) {
+                    console.log("[Excel DB] Deleted record " + id + " from service_database.xlsx");
+                }
+            } catch (err) {
+                console.warn("[Excel DB] Offline delete from cache only:", err);
+            }
+        }
+
+        function triggerExcelUpload() {
+            var input = document.getElementById("excelUploadInput");
+            if (input) input.click();
+        }
+
+        async function handleExcelUpload(event) {
+            var file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            if (!confirm("Do you want to upload and replace the project database with: " + file.name + "?")) {
+                event.target.value = "";
+                return;
+            }
+
+            var formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                var res = await fetch('/api/upload_database', {
+                    method: 'POST',
+                    body: formData
+                });
+                if (res.ok) {
+                    var data = await res.json();
+                    alert("Excel database successfully replaced with " + file.name + "! (" + data.count + " records loaded)");
+                    syncFromExcelBackend(false);
+                } else {
+                    var errData = await res.json();
+                    alert("Error uploading Excel file: " + (errData.message || res.statusText));
+                }
+            } catch (err) {
+                alert("Upload failed. If server is offline, start 'python app.py' to enable Excel database upload.");
+            } finally {
+                event.target.value = "";
+            }
         }
 
         function resetEntryForm() {
@@ -698,15 +848,22 @@
             });
         }
 
-        // Export directly in Microsoft Excel (.xlsx / .xls) format with DD-MM-YYYY date format
+        // Export directly in Microsoft Excel (.xlsx / .xls) format
         function exportExcel() {
+            // First check if download from server is available
+            window.location.href = "/api/download_database";
+            setTimeout(function() {
+                // If browser didn't navigate or user is running static file, fall back to SheetJS
+                fallbackExportExcel();
+            }, 1000);
+        }
+
+        function fallbackExportExcel() {
             var entries = getEntries();
             if (!entries || entries.length === 0) {
-                alert("No records to export.");
                 return;
             }
 
-            // Check if SheetJS library is loaded
             if (typeof XLSX !== "undefined") {
                 var excelData = entries.map(function(e, idx) {
                     var amt = parseFloat(e.paymentAmount) || 0;
@@ -724,55 +881,15 @@
                 });
 
                 var ws = XLSX.utils.json_to_sheet(excelData);
-
-                // Set generous column widths
                 ws['!cols'] = [
-                    { wch: 8 },   // S.No
-                    { wch: 14 },  // Record ID
-                    { wch: 24 },  // Customer Name
-                    { wch: 16 },  // Customer Phone
-                    { wch: 30 },  // Service Type
-                    { wch: 16 },  // Service Date (DD-MM-YYYY)
-                    { wch: 18 },  // Payment (INR)
-                    { wch: 16 },  // Payment Status
-                    { wch: 24 }   // Who Gave Service
+                    { wch: 8 },   { wch: 14 },  { wch: 24 },
+                    { wch: 16 },  { wch: 30 },  { wch: 16 },
+                    { wch: 18 },  { wch: 16 },  { wch: 24 }
                 ];
 
                 var wb = XLSX.utils.book_new();
                 XLSX.utils.book_append_sheet(wb, ws, "Service Records");
-                XLSX.writeFile(wb, "shivam_pest_control_service_records.xlsx");
-            } else {
-                // Native Excel XML (.xls) Fallback
-                var excelXml = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">';
-                excelXml += '<head><meta charset="utf-8"><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Service Records</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]--></head><body>';
-                excelXml += '<table border="1"><thead><tr style="background-color:#26D48C;color:#000;font-weight:bold;">';
-                excelXml += '<th>S.No</th><th>Record ID</th><th>Customer Name</th><th>Customer Phone</th><th>Service Type</th><th>Service Date</th><th>Payment (INR)</th><th>Payment Status</th><th>Who Gave Service</th>';
-                excelXml += '</tr></thead><tbody>';
-
-                entries.forEach(function(e, idx) {
-                    excelXml += '<tr>';
-                    excelXml += `<td>${idx + 1}</td>`;
-                    excelXml += `<td>${escapeHtml(e.id)}</td>`;
-                    excelXml += `<td>${escapeHtml(e.customerName)}</td>`;
-                    excelXml += `<td>${escapeHtml(e.customerPhone || 'N/A')}</td>`;
-                    excelXml += `<td>${escapeHtml(e.serviceType)}</td>`;
-                    excelXml += `<td>${escapeHtml(formatDateToDMY(e.serviceDate))}</td>`;
-                    excelXml += `<td>${e.paymentAmount}</td>`;
-                    excelXml += `<td>${escapeHtml(e.paymentStatus)}</td>`;
-                    excelXml += `<td>${escapeHtml(e.serviceProvider)}</td>`;
-                    excelXml += '</tr>';
-                });
-
-                excelXml += '</tbody></table></body></html>';
-
-                var blob = new Blob([excelXml], { type: 'application/vnd.ms-excel;charset=utf-8' });
-                var url = URL.createObjectURL(blob);
-                var a = document.createElement("a");
-                a.href = url;
-                a.download = "shivam_pest_control_service_records.xls";
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
+                XLSX.writeFile(wb, "service_database.xlsx");
             }
         }
 

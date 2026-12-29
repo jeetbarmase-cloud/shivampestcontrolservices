@@ -1,0 +1,13 @@
+# Environment variables & secrets (NEVER commit these)
+.env
+.env.*
+*firebase-adminsdk*.json
+*service-account*.json
+serviceAccountKey.json
+
+# Python / Vercel build artifacts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.vercel/

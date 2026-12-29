@@ -359,6 +359,26 @@
                      ${message}
                  `;
 
+                 // Auto-record inquiry to admin records cache
+                 try {
+                     var today = new Date();
+                     var d = String(today.getDate()).padStart(2, '0') + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + today.getFullYear();
+                     var stored = localStorage.getItem("shivam_service_entries");
+                     var list = stored ? JSON.parse(stored) : [];
+                     var newInquiry = {
+                         id: "SP-" + Math.floor(100 + Math.random() * 900),
+                         customerName: name,
+                         customerPhone: "Email: " + email,
+                         serviceType: subject || "Customer Inquiry",
+                         serviceDate: d,
+                         paymentAmount: "0",
+                         paymentStatus: "Pending",
+                         serviceProvider: "Website Inquiry"
+                     };
+                     list.unshift(newInquiry);
+                     localStorage.setItem("shivam_service_entries", JSON.stringify(list));
+                 } catch(e) {}
+
                  fetch('/api/send_email', {
                      method: 'POST',
                      headers: {

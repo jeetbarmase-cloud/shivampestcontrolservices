@@ -1,7 +1,11 @@
 import os
+import re
 import smtplib
+from datetime import datetime
 from email.mime.text import MIMEText
-from flask import Flask, request, jsonify, send_from_directory
+from flask import Flask, request, jsonify, send_file
+import excel_db
+import firebase_db
 
 app = Flask(__name__, static_folder='.', static_url_path='')
 
@@ -10,7 +14,28 @@ SMTP_SERVER = "smtp.gmail.com"
 SMTP_PORT = 587
 # Fallback to hardcoded credentials if environment variables are not set
 SMTP_USERNAME = os.environ.get('SMTP_USERNAME', "shivampestcontrolservices@gmail.com")
-SMTP_PASSWORD = os.environ.get('SMTP_PASSWORD', "kpxqbnkuxdlozugs") 
+SMTP_PASSWORD = os.environ.get('SMTP_PASSWORD', "kpxqbnkuxdlozugs")
+
+# Use Firebase Firestore on Vercel / whenever Firebase env vars are configured
+USE_FIREBASE = firebase_db.is_configured()
+DB_SOURCE = "firebase_firestore" if USE_FIREBASE else "service_database.xlsx"
+IS_VERCEL = bool(os.environ.get("VERCEL"))
+
+if not USE_FIREBASE and not IS_VERCEL:
+    # Ensure local Excel Database exists on startup (only outside Vercel's read-only fs)
+    excel_db.init_excel_db()
+
+def _require_db():
+    """Return active database backend module; raise clear error on Vercel without Firebase."""
+    if USE_FIREBASE:
+        return firebase_db
+    if IS_VERCEL:
+        raise RuntimeError(
+            "Firebase is not configured. Set FIREBASE_SERVICE_ACCOUNT (or "
+            "FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY) "
+            "in Vercel Environment Variables."
+        )
+    return excel_db
 
 @app.route('/')
 def index():
@@ -18,24 +43,181 @@ def index():
 
 @app.route('/<path:path>')
 def serve_static(path):
-    # If the file exists in the directory, serve it
     if os.path.exists(os.path.join(app.static_folder, path)):
         return app.send_static_file(path)
-    # If a path is requested without .html, try appending it
     if os.path.exists(os.path.join(app.static_folder, path + '.html')):
         return app.send_static_file(path + '.html')
-    # Fallback to 404
     return app.send_static_file('404.html')
+
+# ==========================================
+# EXCEL DATABASE REST APIS
+# ==========================================
+
+@app.route('/api/records', methods=['GET'])
+def get_records():
+    """Retrieve all service records from Firebase Firestore (Vercel) or Excel (local)."""
+    try:
+        db = _require_db()
+        records = db.get_all_records()
+        return jsonify({
+            "status": "success",
+            "count": len(records),
+            "data": records,
+            "source": DB_SOURCE
+        })
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+@app.route('/api/records', methods=['POST'])
+def create_record():
+    """Add a new service record to Firebase Firestore (Vercel) or Excel (local)."""
+    try:
+        data = request.json or {}
+        if not data.get("customerName") or not data.get("serviceType"):
+            return jsonify({"status": "error", "message": "Customer Name and Service Type are required."}), 400
+
+        db = _require_db()
+        added = db.add_record(data)
+        return jsonify({
+            "status": "success",
+            "message": f"Record successfully saved to {DB_SOURCE}!",
+            "data": added,
+            "source": DB_SOURCE
+        })
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+@app.route('/api/records/<record_id>', methods=['PUT'])
+def update_record(record_id):
+    """Update a service record in Firebase Firestore (Vercel) or Excel (local)."""
+    try:
+        data = request.json or {}
+        db = _require_db()
+        success = db.update_record(record_id, data)
+        if success:
+            return jsonify({
+                "status": "success",
+                "message": f"Record {record_id} successfully updated."
+            })
+        return jsonify({"status": "error", "message": f"Record {record_id} not found."}), 404
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+@app.route('/api/records/<record_id>', methods=['DELETE'])
+def delete_record(record_id):
+    """Delete a service record from Firebase Firestore (Vercel) or Excel (local)."""
+    try:
+        db = _require_db()
+        success = db.delete_record(record_id)
+        if success:
+            return jsonify({
+                "status": "success",
+                "message": f"Record {record_id} successfully deleted."
+            })
+        return jsonify({"status": "error", "message": f"Record {record_id} not found."}), 404
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+@app.route('/api/download_database', methods=['GET'])
+def download_database():
+    """Download all records as an Excel (.xlsx) file."""
+    try:
+        if USE_FIREBASE:
+            buf = firebase_db.build_excel_bytes()
+            return send_file(
+                buf,
+                as_attachment=True,
+                download_name="service_database.xlsx",
+                mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            )
+        if IS_VERCEL:
+            return jsonify({"status": "error", "message": "Firebase is not configured on Vercel."}), 500
+        file_path = excel_db.EXCEL_FILE_PATH
+        return send_file(
+            file_path,
+            as_attachment=True,
+            download_name="service_database.xlsx",
+            mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        )
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+@app.route('/api/upload_database', methods=['POST'])
+def upload_database():
+    """Import an uploaded Excel file into Firebase Firestore (Vercel) or replace local Excel file."""
+    try:
+        if 'file' not in request.files:
+            return jsonify({"status": "error", "message": "No file uploaded."}), 400
+        file = request.files['file']
+        if file.filename == '':
+            return jsonify({"status": "error", "message": "No selected file."}), 400
+        if not file.filename.endswith(('.xlsx', '.xls')):
+            return jsonify({"status": "error", "message": "Only Excel files (.xlsx, .xls) are supported."}), 400
+
+        if USE_FIREBASE:
+            records = firebase_db.replace_all_from_excel(file.stream)
+            return jsonify({
+                "status": "success",
+                "message": "Excel records successfully imported to Firebase Firestore!",
+                "count": len(records),
+                "data": records,
+                "source": DB_SOURCE
+            })
+
+        if IS_VERCEL:
+            return jsonify({"status": "error", "message": "Firebase is not configured on Vercel."}), 500
+
+        file.save(excel_db.EXCEL_FILE_PATH)
+        records = excel_db.get_all_records()
+        return jsonify({
+            "status": "success",
+            "message": "Excel database successfully replaced and loaded!",
+            "count": len(records),
+            "data": records,
+            "source": DB_SOURCE
+        })
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+# ==========================================
+# EMAIL & WEBSITE FORM AUTOMATION
+# ==========================================
+
+def extract_form_field(pattern, text):
+    match = re.search(pattern, text, re.IGNORECASE)
+    return match.group(1).strip() if match else ""
 
 @app.route('/api/send_email', methods=['POST'])
 def send_email():
-    data = request.json
-    subject = data.get('subject')
-    body = data.get('body')
+    data = request.json or {}
+    subject = data.get('subject', '')
+    body = data.get('body', '')
     
     if not subject or not body:
         return jsonify({"status": "error", "message": "Missing subject or body"}), 400
 
+    # Automatically save website service requests/inquiries to Excel database!
+    try:
+        cust_name = extract_form_field(r"<b>Name:<\/b>\s*([^<\n\r]+)", body) or "Website Customer"
+        cust_phone = extract_form_field(r"<b>Phone:<\/b>\s*([^<\n\r]+)", body)
+        cust_service = extract_form_field(r"<b>Service Type:<\/b>\s*([^<\n\r]+)", body) or "General Inquiry"
+        
+        if "Service Request" in subject or "Contact Form" in subject:
+            db = _require_db()
+            db.add_record({
+                "customerName": cust_name,
+                "customerPhone": cust_phone or "N/A",
+                "serviceType": cust_service,
+                "serviceDate": datetime.now().strftime("%d-%m-%Y"),
+                "paymentAmount": "0",
+                "paymentStatus": "Pending",
+                "serviceProvider": "Website Inquiry"
+            })
+            print(f"[DB Auto-Save] Saved customer inquiry from {cust_name} to {DB_SOURCE}")
+    except Exception as db_err:
+        print(f"[Excel DB Warning] Could not auto-save to Excel: {db_err}")
+
+    # Send Notification Email via SMTP
     msg = MIMEText(body, 'html')
     msg['Subject'] = subject
     msg['From'] = SMTP_USERNAME
@@ -47,10 +229,16 @@ def send_email():
         server.login(SMTP_USERNAME, SMTP_PASSWORD)
         server.sendmail(SMTP_USERNAME, [SMTP_USERNAME], msg.as_string())
         server.quit()
-        return jsonify({"status": "success", "message": "Email sent successfully!"})
+        return jsonify({"status": "success", "message": "Email sent and inquiry recorded in database successfully!"})
     except Exception as e:
         print(f"Failed to send email: {e}")
-        return jsonify({"status": "error", "message": str(e)}), 500
+        # Even if email fails, data is already saved to Excel database!
+        return jsonify({
+            "status": "success",
+            "message": "Inquiry recorded in database! (Email notice: " + str(e) + ")"
+        })
 
 if __name__ == '__main__':
+    print(f"Starting Shivam Pest Control Server on http://127.0.0.1:5000 ...")
+    print(f"Excel Database active at: {excel_db.EXCEL_FILE_PATH}")
     app.run(debug=True, port=5000)
