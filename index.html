@@ -7,6 +7,13 @@
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <meta content="Shivam Pest Control, Pest Control Betul, Termite Control, Cockroach Control, Mosquito Control, Rodent Control" name="keywords">
     <meta content="ISO 9001:2015 Certified pest control services in Betul (M.P.) for homes, offices, and businesses. Safe, eco-friendly & long-lasting protection." name="description">
+    <meta name="theme-color" content="#0a4618">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Shivam Pest">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="/img/app-icon-192.png">
+    <link rel="apple-touch-icon" href="/img/app-icon-192.png">
 
     <!-- Google Web Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com/">
@@ -1021,6 +1028,13 @@
                     submitBtn.disabled = false;
                     submitBtn.textContent = "GET STARTED";
                 }
+            });
+        }
+    </script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('/sw.js').catch(function() {});
             });
         }
     </script>

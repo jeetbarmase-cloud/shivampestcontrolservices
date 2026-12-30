@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Shivam Pest Control</string>
+    <string name="website_url">https://shivampestcontrolservices.vercel.app</string>
+    <string name="offline_title">No Internet Connection</string>
+    <string name="offline_message">Please check your internet connection and try again, or call us directly.</string>
+    <string name="retry">Retry</string>
+    <string name="call_now">Call 9685591545</string>
+    <string name="tagline">Safe Home… Healthy Life…</string>
+</resources>

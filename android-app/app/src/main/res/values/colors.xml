@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="spc_green_dark">#0A4618</color>
+    <color name="spc_green_deep">#063010</color>
+    <color name="spc_green_bright">#1EA627</color>
+    <color name="spc_yellow">#F5DF18</color>
+    <color name="spc_bg_soft">#F3F9F3</color>
+    <color name="white">#FFFFFF</color>
+</resources>
