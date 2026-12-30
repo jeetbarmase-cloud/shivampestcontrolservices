@@ -9,12 +9,11 @@ import firebase_db
 
 app = Flask(__name__, static_folder='.', static_url_path='')
 
-# Configuration for SMTP
+# Configuration for SMTP (set SMTP_USERNAME and SMTP_PASSWORD in Vercel Environment Variables)
 SMTP_SERVER = "smtp.gmail.com"
-SMTP_PORT = 587
-# Fallback to hardcoded credentials if environment variables are not set
-SMTP_USERNAME = os.environ.get('SMTP_USERNAME', "shivampestcontrolservices@gmail.com")
-SMTP_PASSWORD = os.environ.get('SMTP_PASSWORD', "kpxqbnkuxdlozugs")
+SMTP_PORT = 465
+SMTP_USERNAME = os.environ.get('SMTP_USERNAME', "shivampestcontrolservices@gmail.com").strip()
+SMTP_PASSWORD = os.environ.get('SMTP_PASSWORD', "").replace(" ", "").strip()
 
 # Use Firebase Firestore on Vercel / whenever Firebase env vars are configured
 USE_FIREBASE = firebase_db.is_configured()
@@ -196,47 +195,97 @@ def send_email():
     if not subject or not body:
         return jsonify({"status": "error", "message": "Missing subject or body"}), 400
 
-    # Automatically save website service requests/inquiries to Excel database!
+    # Automatically save website service requests/inquiries to active database (Firestore on Vercel, Excel locally)
+    saved_to_db = False
+    db_error = None
+    cust_email = extract_form_field(r"<b>Email:<\/b>\s*([^<\n\r]+)", body) or (data.get('replyTo') or '').strip()
     try:
         cust_name = extract_form_field(r"<b>Name:<\/b>\s*([^<\n\r]+)", body) or "Website Customer"
         cust_phone = extract_form_field(r"<b>Phone:<\/b>\s*([^<\n\r]+)", body)
-        cust_service = extract_form_field(r"<b>Service Type:<\/b>\s*([^<\n\r]+)", body) or "General Inquiry"
-        
-        if "Service Request" in subject or "Contact Form" in subject:
+        cust_subject = extract_form_field(r"<b>Subject:<\/b>\s*([^<\n\r]+)", body)
+        cust_service = extract_form_field(r"<b>Service Type:<\/b>\s*([^<\n\r]+)", body) or cust_subject or "General Inquiry"
+
+        if any(k in subject for k in ("Service Request", "Contact Form", "Inquiry", "Enquiry", "Newsletter")):
             db = _require_db()
+            phone_or_contact = cust_phone if cust_phone else (f"Email: {cust_email}" if cust_email else "N/A")
+            provider_label = "Newsletter Signup" if "Newsletter" in subject else "Website Inquiry"
             db.add_record({
                 "customerName": cust_name,
-                "customerPhone": cust_phone or "N/A",
+                "customerPhone": phone_or_contact,
                 "serviceType": cust_service,
                 "serviceDate": datetime.now().strftime("%d-%m-%Y"),
                 "paymentAmount": "0",
                 "paymentStatus": "Pending",
-                "serviceProvider": "Website Inquiry"
+                "serviceProvider": provider_label
             })
+            saved_to_db = True
             print(f"[DB Auto-Save] Saved customer inquiry from {cust_name} to {DB_SOURCE}")
     except Exception as db_err:
-        print(f"[Excel DB Warning] Could not auto-save to Excel: {db_err}")
+        db_error = str(db_err)
+        print(f"[DB Warning] Could not auto-save inquiry: {db_err}")
 
-    # Send Notification Email via SMTP
+    # Send Notification Email via Gmail SMTP (SSL port 465 with fallback to STARTTLS port 587)
     msg = MIMEText(body, 'html')
     msg['Subject'] = subject
     msg['From'] = SMTP_USERNAME
     msg['To'] = SMTP_USERNAME
+    if cust_email and '@' in cust_email:
+        msg['Reply-To'] = cust_email
 
-    try:
-        server = smtplib.SMTP(SMTP_SERVER, SMTP_PORT)
-        server.starttls()
-        server.login(SMTP_USERNAME, SMTP_PASSWORD)
-        server.sendmail(SMTP_USERNAME, [SMTP_USERNAME], msg.as_string())
-        server.quit()
-        return jsonify({"status": "success", "message": "Email sent and inquiry recorded in database successfully!"})
-    except Exception as e:
-        print(f"Failed to send email: {e}")
-        # Even if email fails, data is already saved to Excel database!
+    email_sent = False
+    email_error = None
+    if not SMTP_PASSWORD:
+        email_error = "SMTP_PASSWORD environment variable is not set."
+    else:
+        try:
+            with smtplib.SMTP_SSL(SMTP_SERVER, 465, timeout=10) as server:
+                server.login(SMTP_USERNAME, SMTP_PASSWORD)
+                server.sendmail(SMTP_USERNAME, [SMTP_USERNAME], msg.as_string())
+            email_sent = True
+        except Exception as ssl_err:
+            try:
+                with smtplib.SMTP(SMTP_SERVER, 587, timeout=10) as server:
+                    server.ehlo()
+                    server.starttls()
+                    server.ehlo()
+                    server.login(SMTP_USERNAME, SMTP_PASSWORD)
+                    server.sendmail(SMTP_USERNAME, [SMTP_USERNAME], msg.as_string())
+                email_sent = True
+            except Exception as tls_err:
+                email_error = f"SSL: {ssl_err} | TLS: {tls_err}"
+                print(f"Failed to send email: {email_error}")
+
+    if saved_to_db and email_sent:
         return jsonify({
             "status": "success",
-            "message": "Inquiry recorded in database! (Email notice: " + str(e) + ")"
+            "saved_to_db": True,
+            "email_sent": True,
+            "source": DB_SOURCE,
+            "message": "Email sent and inquiry recorded in database successfully!"
         })
+    if saved_to_db:
+        return jsonify({
+            "status": "success",
+            "saved_to_db": True,
+            "email_sent": False,
+            "source": DB_SOURCE,
+            "message": "Inquiry recorded in database successfully! (Email notice: " + (email_error or "unavailable") + ")"
+        })
+    if email_sent:
+        return jsonify({
+            "status": "success",
+            "saved_to_db": False,
+            "email_sent": True,
+            "source": DB_SOURCE,
+            "message": "Email sent successfully! (DB notice: " + (db_error or "not saved") + ")"
+        })
+    return jsonify({
+        "status": "error",
+        "saved_to_db": False,
+        "email_sent": False,
+        "source": DB_SOURCE,
+        "message": f"Could not save or send email. DB: {db_error} | Email: {email_error}"
+    }), 500
 
 if __name__ == '__main__':
     print(f"Starting Shivam Pest Control Server on http://127.0.0.1:5000 ...")

@@ -405,7 +405,7 @@
                             </div>
                         </div>
                         <div class="col-xl-2 col-lg-12">
-                            <button type="button" class="btn btn-primary w-100 p-3 rounded-pill fw-bold" onclick="sendServiceEmail()">GET STARTED</button>
+                            <button type="button" id="service-submit-btn" class="btn btn-primary w-100 p-3 rounded-pill fw-bold" onclick="sendServiceEmail()">GET STARTED</button>
                         </div>
                     </div>
                 </form>
@@ -958,6 +958,12 @@
                 localStorage.setItem("shivam_service_entries", JSON.stringify(list));
             } catch (e) {}
 
+            var submitBtn = document.getElementById("service-submit-btn");
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = "SENDING...";
+            }
+
             fetch('/api/send_email', {
                 method: 'POST',
                 headers: {
@@ -965,24 +971,31 @@
                 },
                 body: JSON.stringify({
                     subject: "New Service Request: " + serviceType,
-                    body: ebody
+                    body: ebody,
+                    replyTo: email
                 })
             })
             .then(response => response.json())
             .then(data => {
                 if (data.status === "success") {
-                    alert("Your service request has been submitted successfully!");
+                    alert("Thank you! Your service request has been submitted successfully. Our team will contact you shortly.");
                     document.getElementById("service-type").selectedIndex = 0;
                     document.getElementById("service-name").value = "";
                     document.getElementById("service-phone").value = "";
                     document.getElementById("service-email").value = "";
                 } else {
-                    alert("Error sending message: " + data.message);
+                    alert("Error sending message: " + (data.message || "Please try again later."));
                 }
             })
             .catch(error => {
                 console.error('Error:', error);
-                alert("Your request was logged locally. Please contact us directly if urgent.");
+                alert("Could not reach the server. Please call us at 9685591545 or WhatsApp us.");
+            })
+            .finally(() => {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = "GET STARTED";
+                }
             });
         }
     </script>

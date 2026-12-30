@@ -182,12 +182,15 @@
                                 <input type="email" class="form-control p-3" id="contact-email" placeholder="Your Email">
                             </div>
                             <div class="mb-4">
+                                <input type="tel" class="form-control p-3" id="contact-phone" placeholder="Your Phone Number">
+                            </div>
+                            <div class="mb-4">
                                 <input type="text" class="form-control p-3" id="contact-subject" placeholder="Subject">
                             </div>
                             <div class="mb-4">
                                 <textarea class="w-100 form-control p-3" rows="6" cols="10" id="contact-message" placeholder="Message"></textarea>
                             </div>
-                            <button class="btn btn-primary border-0 py-3 px-4 rounded-pill" type="button" onclick="sendContactEmail()">Send Message</button>
+                            <button class="btn btn-primary border-0 py-3 px-4 rounded-pill fw-bold" id="contact-submit-btn" type="button" onclick="sendContactEmail()">Send Message</button>
                         </div>
                     </div>
                 </div>
@@ -363,18 +366,21 @@
          <script src="js/main.js"></script>
          <script>
              function sendContactEmail() {
-                 var name = document.getElementById("contact-name").value;
-                 var email = document.getElementById("contact-email").value;
-                 var subject = document.getElementById("contact-subject").value;
-                 var message = document.getElementById("contact-message").value;
+                 var name = document.getElementById("contact-name").value.trim();
+                 var email = document.getElementById("contact-email").value.trim();
+                 var phone = document.getElementById("contact-phone").value.trim();
+                 var subject = document.getElementById("contact-subject").value.trim();
+                 var message = document.getElementById("contact-message").value.trim();
 
                  if (name === "" || email === "" || subject === "" || message === "") {
-                     alert("Please fill all the fields.");
+                     alert("Please fill all required fields.");
                      return;
                  }
 
                  var ebody = `
                      <b>Name:</b> ${name}
+                     <br>
+                     <b>Phone:</b> ${phone || 'N/A'}
                      <br>
                      <b>Email:</b> ${email}
                      <br>
@@ -394,7 +400,7 @@
                      var newInquiry = {
                          id: "SP-" + Math.floor(100 + Math.random() * 900),
                          customerName: name,
-                         customerPhone: "Email: " + email,
+                         customerPhone: phone || ("Email: " + email),
                          serviceType: subject || "Customer Inquiry",
                          serviceDate: d,
                          paymentAmount: "0",
@@ -405,6 +411,12 @@
                      localStorage.setItem("shivam_service_entries", JSON.stringify(list));
                  } catch(e) {}
 
+                 var submitBtn = document.getElementById("contact-submit-btn");
+                 if (submitBtn) {
+                     submitBtn.disabled = true;
+                     submitBtn.textContent = "Sending...";
+                 }
+
                  fetch('/api/send_email', {
                      method: 'POST',
                      headers: {
@@ -412,24 +424,32 @@
                      },
                      body: JSON.stringify({
                          subject: "New Contact Form Submission: " + subject,
-                         body: ebody
+                         body: ebody,
+                         replyTo: email
                      })
                  })
                  .then(response => response.json())
                  .then(data => {
                      if (data.status === "success") {
-                         alert("Your message has been sent successfully!");
+                         alert("Thank you! Your message has been sent successfully.");
                          document.getElementById("contact-name").value = "";
                          document.getElementById("contact-email").value = "";
+                         document.getElementById("contact-phone").value = "";
                          document.getElementById("contact-subject").value = "";
                          document.getElementById("contact-message").value = "";
                      } else {
-                         alert("Error sending message: " + data.message);
+                         alert("Error sending message: " + (data.message || "Please try again later."));
                      }
                  })
                  .catch(error => {
                      console.error('Error:', error);
-                     alert("Error sending message. Please try again later.");
+                     alert("Could not reach the server. Please call us at 9685591545 or WhatsApp us.");
+                 })
+                 .finally(() => {
+                     if (submitBtn) {
+                         submitBtn.disabled = false;
+                         submitBtn.textContent = "Send Message";
+                     }
                  });
              }
          </script>

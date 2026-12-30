@@ -245,11 +245,11 @@
                         <div class="text-start mt-4">
                             <h1 class="pb-4 text-white">Sign Up To Our Newsletter To Get The Latest Offers</h1>
                         </div>
-                        <form method="post" action="https://themewagon.github.io/PestKit/index.html">
+                        <form onsubmit="sendNewsletterSignup(event)">
                             <div class="form-group">
                                 <div class="d-flex call-btn">
-                                    <input type="search" class="form-control py-3 px-4 w-100 border-0 rounded-0 rounded-end rounded-pill" name="search-input" value="" placeholder="Enter Your Email Address" required="Please enter a valid email"/>
-                                    <button type="email" value="Search Now!" class="btn btn-primary border-0 rounded-pill rounded rounded-start px-5">Subscribe</button>
+                                    <input type="email" id="newsletter-email" class="form-control py-3 px-4 w-100 border-0 rounded-0 rounded-end rounded-pill" placeholder="Enter Your Email Address" required />
+                                    <button type="submit" id="newsletter-btn" class="btn btn-primary border-0 rounded-pill rounded rounded-start px-5">Subscribe</button>
                                 </div>
                             </div>
                         </form>  
@@ -416,6 +416,35 @@ Fast service, affordable pricing, and long-lasting protection you can trust.</p>
 
         <!-- Template Javascript -->
         <script src="js/main.js"></script>
+        <script>
+            function sendNewsletterSignup(event) {
+                event.preventDefault();
+                var email = document.getElementById("newsletter-email").value.trim();
+                if (!email) return;
+                var btn = document.getElementById("newsletter-btn");
+                if (btn) { btn.disabled = true; btn.textContent = "Sending..."; }
+                fetch('/api/send_email', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        subject: "New Newsletter Signup: " + email,
+                        replyTo: email,
+                        body: "<b>Name:</b> Newsletter Subscriber<br><b>Email:</b> " + email + "<br><b>Subject:</b> Newsletter Signup"
+                    })
+                })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.status === "success") {
+                        alert("Subscribed successfully! Thank you for joining Shivam Pest Control.");
+                        document.getElementById("newsletter-email").value = "";
+                    } else {
+                        alert("Could not subscribe: " + (data.message || "Please try again."));
+                    }
+                })
+                .catch(() => alert("Could not reach the server. Please try again later."))
+                .finally(() => { if (btn) { btn.disabled = false; btn.textContent = "Subscribe"; } });
+            }
+        </script>
     </body>
 
 
