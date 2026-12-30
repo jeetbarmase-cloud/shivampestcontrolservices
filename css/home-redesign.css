@@ -1,0 +1,957 @@
+/* ==========================================================================
+   Shivam Pest Control — Modern Forest Green & White Homepage Redesign
+   ========================================================================== */
+
+:root {
+    --spc-green-dark: #0a4618;
+    --spc-green-deep: #063010;
+    --spc-green-mid: #146b24;
+    --spc-green-bright: #1ea627;
+    --spc-green-lime: #7bd625;
+    --spc-yellow: #f5df18;
+    --spc-yellow-hover: #e5ce07;
+    --spc-ink: #0f172a;
+    --spc-muted: #334155;
+    --spc-bg-soft: #f3f9f3;
+}
+
+body.spc-home {
+    font-family: 'Open Sans', sans-serif;
+    color: var(--spc-ink);
+    background-color: #ffffff;
+    overflow-x: hidden;
+}
+
+body.spc-home h1,
+body.spc-home h2,
+body.spc-home h3,
+body.spc-home h4,
+body.spc-home h5,
+body.spc-home .spc-font-heading {
+    font-family: 'Poppins', 'Nunito', sans-serif;
+}
+
+/* ---------- 1. Top Info Bar ---------- */
+.spc-topbar {
+    background: linear-gradient(90deg, #073913 0%, #0d541e 50%, #073913 100%);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 7px 0;
+}
+
+.spc-topbar a {
+    color: #ffffff;
+    text-decoration: none;
+    transition: opacity 0.2s ease;
+}
+
+.spc-topbar a:hover {
+    color: var(--spc-yellow);
+}
+
+.spc-topbar-divider {
+    display: inline-block;
+    width: 1px;
+    height: 14px;
+    background: rgba(255, 255, 255, 0.35);
+    margin: 0 12px;
+    vertical-align: middle;
+}
+
+.spc-topbar-social a {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #ffffff;
+    color: var(--spc-green-dark) !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.spc-topbar-social a:hover {
+    background: var(--spc-yellow);
+    color: var(--spc-green-deep) !important;
+    transform: translateY(-1px);
+}
+
+/* ---------- 2. White Main Navbar ---------- */
+.spc-navbar {
+    background: #ffffff;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    padding: 8px 0;
+}
+
+.spc-brand {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    gap: 10px;
+}
+
+.spc-brand img {
+    height: 54px;
+    width: auto;
+    object-fit: contain;
+}
+
+.spc-brand-text {
+    line-height: 1.05;
+}
+
+.spc-brand-name {
+    font-family: 'Poppins', 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 24px;
+    color: var(--spc-green-dark);
+    display: block;
+    letter-spacing: -0.3px;
+}
+
+.spc-brand-sub {
+    font-family: 'Poppins', 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    color: #0b1910;
+    display: block;
+}
+
+.spc-brand-tagline {
+    font-size: 11px;
+    font-style: italic;
+    color: var(--spc-green-mid);
+    font-weight: 600;
+    display: block;
+    margin-top: 2px;
+}
+
+.spc-nav-links .nav-link {
+    font-family: 'Poppins', 'Nunito', sans-serif;
+    font-weight: 600;
+    font-size: 14.5px;
+    color: #111827 !important;
+    padding: 8px 14px !important;
+    border-radius: 999px;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.spc-nav-links .nav-link:hover {
+    color: var(--spc-green-mid) !important;
+    background: rgba(20, 107, 36, 0.08);
+}
+
+.spc-nav-links .nav-link.active-pill {
+    background: var(--spc-green-dark);
+    color: #ffffff !important;
+    padding: 8px 18px !important;
+    box-shadow: 0 3px 10px rgba(10, 70, 24, 0.28);
+}
+
+.spc-nav-links .dropdown-toggle::after {
+    border: none;
+    content: "\f107";
+    font-family: "Font Awesome 5 Free";
+    font-weight: 900;
+    font-size: 12px;
+    margin-left: 5px;
+    vertical-align: middle;
+}
+
+.spc-nav-links .dropdown-menu {
+    border: 1px solid rgba(20, 107, 36, 0.14);
+    border-radius: 12px;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.12);
+    padding: 8px;
+}
+
+.spc-nav-links .dropdown-item {
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1f2937;
+    padding: 8px 14px;
+}
+
+.spc-nav-links .dropdown-item:hover {
+    background: var(--spc-green-dark);
+    color: #ffffff;
+}
+
+.spc-quote-btn {
+    background: linear-gradient(135deg, #136d25 0%, #094516 100%);
+    color: #ffffff !important;
+    font-family: 'Poppins', 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 10px 20px;
+    border-radius: 999px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 6px 16px rgba(10, 70, 24, 0.3);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    white-space: nowrap;
+}
+
+.spc-quote-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(10, 70, 24, 0.38);
+    color: var(--spc-yellow) !important;
+}
+
+.spc-toggler {
+    border: 2px solid var(--spc-green-dark) !important;
+    background: var(--spc-green-dark) !important;
+    color: #ffffff !important;
+    padding: 6px 11px;
+    border-radius: 8px;
+}
+
+/* ---------- 3. Hero Banner ---------- */
+.spc-hero {
+    position: relative;
+    background:
+        linear-gradient(90deg, rgba(255, 255, 255, 0.0) 0%, rgba(255, 255, 255, 0.78) 31%, rgba(255, 255, 255, 0.88) 52%, rgba(255, 255, 255, 0.65) 68%, rgba(6, 48, 16, 0.86) 85%, rgba(5, 38, 13, 0.94) 100%),
+        url('../img/hero-pest-banner.jpg') center center / cover no-repeat;
+    min-height: 500px;
+    padding: 46px 0 82px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+}
+
+.spc-hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'Poppins', 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 1.4px;
+    color: #111827;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+
+.spc-hero-eyebrow::before,
+.spc-hero-eyebrow::after {
+    content: "";
+    width: 36px;
+    height: 1.5px;
+    background: #1f2937;
+    display: inline-block;
+}
+
+.spc-hero-title {
+    font-family: 'Poppins', 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2rem, 3.6vw, 3.15rem);
+    color: #0b1410;
+    line-height: 1.08;
+    margin-bottom: 0;
+}
+
+.spc-hero-forever {
+    display: inline-block;
+    position: relative;
+    font-family: 'Poppins', 'Nunito', sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    font-size: clamp(2.8rem, 5.2vw, 4.4rem);
+    color: #139620;
+    line-height: 1.02;
+    margin: 2px 0 14px;
+    text-shadow: 0 2px 0 rgba(255, 255, 255, 0.85);
+}
+
+.spc-hero-forever::after {
+    content: "";
+    position: absolute;
+    left: 2%;
+    right: -2%;
+    bottom: -4px;
+    height: 6px;
+    background: linear-gradient(90deg, transparent 0%, #1ea627 30%, #7bd625 75%, transparent 100%);
+    border-radius: 50%;
+    transform: rotate(-1.2deg);
+}
+
+.spc-hero-subtitle {
+    font-size: 16.5px;
+    font-weight: 600;
+    color: #111827;
+    max-width: 500px;
+    margin: 0 auto 22px;
+    line-height: 1.45;
+}
+
+/* 4 Feature Icons Row in Hero */
+.spc-hero-features {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    max-width: 540px;
+    margin: 0 auto 24px;
+    gap: 0;
+}
+
+.spc-hero-feature {
+    text-align: center;
+    padding: 0 8px;
+    border-right: 1px solid rgba(15, 23, 42, 0.25);
+}
+
+.spc-hero-feature:last-child {
+    border-right: none;
+}
+
+.spc-hero-feature-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2px solid var(--spc-green-mid);
+    color: var(--spc-green-dark);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    margin-bottom: 7px;
+    box-shadow: 0 4px 12px rgba(10, 70, 24, 0.14);
+}
+
+.spc-hero-feature span {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.25;
+}
+
+/* Hero CTA Buttons */
+.spc-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+}
+
+.spc-btn-call {
+    background: linear-gradient(135deg, #105e20 0%, #093f14 100%);
+    color: #ffffff !important;
+    font-family: 'Poppins', 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 15.5px;
+    padding: 11px 26px 11px 12px;
+    border-radius: 999px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    box-shadow: 0 8px 20px rgba(10, 70, 24, 0.35);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.spc-btn-call:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px rgba(10, 70, 24, 0.45);
+}
+
+.spc-btn-call .icon-circle {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--spc-yellow);
+    color: var(--spc-green-deep);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+}
+
+.spc-btn-whatsapp {
+    background: #ffffff;
+    color: #0f172a !important;
+    border: 2px solid #25D366;
+    font-family: 'Poppins', 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 15.5px;
+    padding: 11px 26px;
+    border-radius: 999px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.spc-btn-whatsapp i {
+    font-size: 20px;
+    color: #25D366;
+}
+
+.spc-btn-whatsapp:hover {
+    background: #25D366;
+    color: #ffffff !important;
+    transform: translateY(-2px);
+}
+
+.spc-btn-whatsapp:hover i {
+    color: #ffffff;
+}
+
+/* Right ISO Shield Badge */
+.spc-iso-panel {
+    text-align: center;
+    color: #ffffff;
+}
+
+.spc-iso-shield-svg {
+    width: 195px;
+    height: auto;
+    filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.45));
+}
+
+.spc-iso-caption {
+    font-family: 'Poppins', 'Nunito', sans-serif;
+    font-weight: 700;
+    font-style: italic;
+    font-size: 24px;
+    line-height: 1.2;
+    color: #ffffff;
+    margin-top: 10px;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+}
+
+.spc-iso-underline {
+    width: 185px;
+    height: 5px;
+    margin: 6px auto 0;
+    background: linear-gradient(90deg, transparent 0%, #f5df18 35%, #f5df18 75%, transparent 100%);
+    border-radius: 999px;
+    transform: rotate(-3deg);
+}
+
+/* Curved green-white wave separating hero & services */
+.spc-hero-wave {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    width: 100%;
+    height: 62px;
+    z-index: 2;
+    pointer-events: none;
+}
+
+/* ---------- 4. Our Pest Control Services + Why Choose Us ---------- */
+.spc-services-showcase {
+    background: #ffffff;
+    position: relative;
+    z-index: 3;
+    padding: 18px 0 0;
+}
+
+.spc-section-heading-lines {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.spc-section-heading-lines::before,
+.spc-section-heading-lines::after {
+    content: "";
+    flex: 1;
+    max-width: 140px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #2b9e33);
+}
+
+.spc-section-heading-lines::after {
+    background: linear-gradient(90deg, #2b9e33, transparent);
+}
+
+.spc-section-heading-lines h2 {
+    font-family: 'Poppins', 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: clamp(1.4rem, 2.2vw, 1.95rem);
+    color: #0b1410;
+    margin: 0;
+    white-space: nowrap;
+}
+
+.spc-section-heading-lines h2 span {
+    color: var(--spc-green-bright);
+}
+
+.spc-pest-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 14px;
+    padding-bottom: 22px;
+}
+
+.spc-pest-card {
+    background: #ffffff;
+    border-radius: 16px;
+    border: 1px solid #e6eee7;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+    padding: 14px 10px 18px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    text-decoration: none;
+    color: #0f172a;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.spc-pest-card::after {
+    content: "";
+    position: absolute;
+    left: -10%;
+    right: -10%;
+    bottom: -14px;
+    height: 22px;
+    background: linear-gradient(90deg, #1ea627, #5ec42b);
+    border-radius: 50%;
+    transition: bottom 0.25s ease;
+}
+
+.spc-pest-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 14px 28px rgba(16, 107, 36, 0.16);
+    border-color: rgba(30, 166, 39, 0.45);
+    color: var(--spc-green-dark);
+}
+
+.spc-pest-card:hover::after {
+    bottom: -11px;
+}
+
+.spc-pest-img-wrap {
+    width: 100%;
+    height: 92px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 8px;
+}
+
+.spc-pest-img-wrap img {
+    max-width: 100%;
+    max-height: 88px;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+    transition: transform 0.25s ease;
+}
+
+.spc-pest-card:hover .spc-pest-img-wrap img {
+    transform: scale(1.08);
+}
+
+.spc-pest-card h5 {
+    font-family: 'Poppins', 'Nunito', sans-serif;
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.25;
+    margin: 0 0 6px;
+    color: inherit;
+    position: relative;
+    z-index: 1;
+}
+
+/* Right Dark Green "Why Choose" Card */
+.spc-why-panel {
+    background: linear-gradient(155deg, #0b5a1e 0%, #063812 100%);
+    color: #ffffff;
+    border-radius: 26px 0 0 0;
+    padding: 26px 26px 24px 32px;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+    box-shadow: -6px 0 24px rgba(0, 0, 0, 0.12);
+}
+
+.spc-why-panel::before {
+    content: "\f3ed";
+    font-family: "Font Awesome 5 Free";
+    font-weight: 900;
+    position: absolute;
+    right: -14px;
+    bottom: 24px;
+    font-size: 110px;
+    color: rgba(255, 255, 255, 0.06);
+    pointer-events: none;
+}
+
+.spc-why-panel h3 {
+    font-family: 'Poppins', 'Nunito', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    color: #ffffff;
+    margin-bottom: 14px;
+}
+
+.spc-why-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 18px;
+}
+
+.spc-why-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #f1f5f9;
+    margin-bottom: 9px;
+    line-height: 1.35;
+}
+
+.spc-why-list li i {
+    color: var(--spc-green-lime);
+    font-size: 15px;
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+.spc-btn-know-more {
+    background: var(--spc-yellow);
+    color: #0b1910 !important;
+    font-family: 'Poppins', 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 13.5px;
+    padding: 9px 22px;
+    border-radius: 999px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+    transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.spc-btn-know-more:hover {
+    background: var(--spc-yellow-hover);
+    transform: translateY(-2px);
+}
+
+/* ---------- 5. Bottom Trust Stats Strip ---------- */
+.spc-stats-strip {
+    background: #ffffff;
+    border-top: 1px solid #e2ece4;
+    border-bottom: 3px solid var(--spc-green-dark);
+}
+
+.spc-stat-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 16px 12px;
+    border-right: 1px solid #dbe6dd;
+}
+
+.spc-stat-item:last-child {
+    border-right: none;
+}
+
+.spc-stat-item i {
+    font-size: 28px;
+    color: var(--spc-green-dark);
+    flex-shrink: 0;
+}
+
+.spc-stat-item strong {
+    display: block;
+    font-family: 'Poppins', 'Nunito', sans-serif;
+    font-size: 15.5px;
+    font-weight: 800;
+    color: #0b1410;
+    line-height: 1.15;
+}
+
+.spc-stat-item span {
+    display: block;
+    font-size: 12.5px;
+    color: #334155;
+    font-weight: 600;
+}
+
+.spc-ribbon-right {
+    background: linear-gradient(135deg, #0b5a1e 0%, #063812 100%);
+    color: #ffffff;
+    padding: 16px 24px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    position: relative;
+}
+
+.spc-ribbon-right span {
+    font-size: 15px;
+    font-style: italic;
+    font-weight: 600;
+    color: #ffffff;
+    line-height: 1.2;
+}
+
+.spc-ribbon-right strong {
+    font-family: 'Poppins', 'Nunito', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--spc-yellow);
+    line-height: 1.15;
+    margin-top: 2px;
+}
+
+/* ---------- Harmonize Lower Homepage Sections with Forest Green Palette ---------- */
+body.spc-home .text-primary {
+    color: var(--spc-green-mid) !important;
+}
+
+body.spc-home .border-primary {
+    border-color: var(--spc-green-bright) !important;
+}
+
+body.spc-home .bg-primary {
+    background-color: var(--spc-green-dark) !important;
+    color: #ffffff !important;
+}
+
+body.spc-home .btn-primary {
+    background: linear-gradient(135deg, #136d25 0%, #094516 100%) !important;
+    border-color: #094516 !important;
+    color: #ffffff !important;
+    box-shadow: none !important;
+}
+
+body.spc-home .btn-primary:hover {
+    background: linear-gradient(135deg, #1b8c32 0%, #0d541e 100%) !important;
+    color: var(--spc-yellow) !important;
+    box-shadow: 0 8px 18px rgba(10, 70, 24, 0.3) !important;
+}
+
+body.spc-home .bg-dark {
+    background-color: #073312 !important;
+}
+
+body.spc-home .btn-dark {
+    background-color: #073312 !important;
+    color: var(--spc-yellow) !important;
+}
+
+body.spc-home .btn-dark:hover {
+    background-color: #136d25 !important;
+    color: #ffffff !important;
+    box-shadow: none !important;
+}
+
+body.spc-home .services-inner-icon {
+    background: #eaf6ec !important;
+}
+
+body.spc-home .services-item:hover {
+    background: #f4fbf5 !important;
+}
+
+body.spc-home .pricing-label .text-primary {
+    color: var(--spc-yellow) !important;
+}
+
+body.spc-home .pricing-item .bg-dark h2.text-primary {
+    color: #ffffff !important;
+}
+
+body.spc-home .team-content.bg-primary {
+    background: linear-gradient(135deg, #0b5a1e, #063812) !important;
+    color: #ffffff !important;
+}
+
+body.spc-home .team-content .text-muted {
+    color: var(--spc-yellow) !important;
+    font-weight: 600;
+}
+
+body.spc-home .testimonial-content {
+    background: var(--spc-bg-soft) !important;
+    border: 1px solid #d5e8d8;
+}
+
+body.spc-home .testimonial-content::before {
+    background: var(--spc-bg-soft) !important;
+}
+
+body.spc-home .testimonial .fa-star.text-primary {
+    color: #f5b301 !important;
+}
+
+body.spc-home .testimonial .fa-quote-left.bg-primary {
+    background: var(--spc-green-dark) !important;
+    color: var(--spc-yellow) !important;
+}
+
+body.spc-home .call-to-action {
+    background: linear-gradient(rgba(6, 48, 16, 0.88), rgba(6, 48, 16, 0.92)), url('../img/hero-pest-banner.jpg') center center / cover no-repeat !important;
+}
+
+body.spc-home .footer {
+    background: linear-gradient(rgba(5, 34, 11, 0.92), rgba(5, 34, 11, 0.95)), url('../img/carousel-2.jpg') center center / cover no-repeat !important;
+}
+
+body.spc-home .copyright.bg-dark {
+    background-color: #04220b !important;
+}
+
+body.spc-home .copyright .text-primary {
+    color: var(--spc-yellow) !important;
+}
+
+body.spc-home .blog-btn.bg-primary a,
+body.spc-home .blog-btn.bg-primary a.text-dark {
+    color: #ffffff !important;
+}
+
+/* FAQ Accordion Styling */
+.spc-faq .accordion-item {
+    border: 1px solid #dce9de;
+    border-radius: 12px !important;
+    margin-bottom: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+}
+
+.spc-faq .accordion-button {
+    font-family: 'Poppins', 'Nunito', sans-serif;
+    font-weight: 700;
+    color: #0b1410;
+    background: #ffffff;
+    padding: 16px 20px;
+}
+
+.spc-faq .accordion-button:not(.collapsed) {
+    background: #eef8f0;
+    color: var(--spc-green-dark);
+    box-shadow: none;
+}
+
+.spc-faq .accordion-button:focus {
+    box-shadow: none;
+    border-color: var(--spc-green-bright);
+}
+
+/* Booking Form Section */
+.spc-booking-card {
+    background: linear-gradient(135deg, #f2faf3 0%, #e5f5e7 100%);
+    border: 2px solid #c5e3c9;
+    border-radius: 20px;
+    box-shadow: 0 12px 30px rgba(10, 70, 24, 0.08);
+}
+
+.spc-booking-card .form-control,
+.spc-booking-card .form-select {
+    border: 1px solid #c8dfd0 !important;
+    border-radius: 10px;
+    background: #ffffff;
+}
+
+.spc-booking-card .form-control:focus,
+.spc-booking-card .form-select:focus {
+    border-color: var(--spc-green-bright) !important;
+    box-shadow: 0 0 0 0.2rem rgba(30, 166, 39, 0.18);
+}
+
+/* Floating Call button color match */
+body.spc-home .floating-call-btn {
+    background-color: var(--spc-green-dark);
+    color: var(--spc-yellow);
+}
+
+body.spc-home .floating-call-btn:hover {
+    background-color: var(--spc-yellow);
+    color: var(--spc-green-deep);
+}
+
+/* ---------- Responsive Rules ---------- */
+@media (max-width: 1199px) {
+    .spc-pest-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+    .spc-nav-links .nav-link {
+        padding: 8px 10px !important;
+        font-size: 13.5px;
+    }
+}
+
+@media (max-width: 991px) {
+    .spc-hero {
+        background:
+            linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.90) 60%, rgba(6, 48, 16, 0.88) 100%),
+            url('../img/hero-pest-banner.jpg') center center / cover no-repeat;
+        padding: 36px 0 68px;
+        text-align: center;
+    }
+    .spc-why-panel {
+        border-radius: 20px;
+        margin-top: 8px;
+    }
+    .spc-nav-links .nav-link.active-pill {
+        display: inline-block;
+        margin: 6px 0;
+    }
+    .spc-quote-btn {
+        margin-top: 10px;
+    }
+    .spc-stat-item {
+        border-right: none;
+        border-bottom: 1px solid #dbe6dd;
+    }
+    .spc-iso-panel {
+        margin-top: 26px;
+    }
+}
+
+@media (max-width: 575px) {
+    .spc-topbar {
+        display: none;
+    }
+    .spc-pest-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+    .spc-hero-features {
+        grid-template-columns: repeat(2, 1fr);
+        row-gap: 14px;
+    }
+    .spc-hero-feature {
+        border-right: none;
+    }
+    .spc-section-heading-lines::before,
+    .spc-section-heading-lines::after {
+        display: none;
+    }
+    .spc-brand-name {
+        font-size: 20px;
+    }
+    .spc-brand-sub {
+        font-size: 15px;
+    }
+}
