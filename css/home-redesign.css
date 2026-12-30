@@ -813,6 +813,11 @@ body.spc-home .call-to-action {
     background: linear-gradient(rgba(6, 48, 16, 0.88), rgba(6, 48, 16, 0.92)), url('../img/hero-pest-banner.jpg') center center / cover no-repeat !important;
 }
 
+body.spc-home .page-header {
+    background: linear-gradient(rgba(6, 48, 16, 0.80), rgba(6, 48, 16, 0.88)), url('../img/hero-pest-banner.jpg') center center / cover no-repeat !important;
+    margin-bottom: 3rem;
+}
+
 body.spc-home .footer {
     background: linear-gradient(rgba(5, 34, 11, 0.92), rgba(5, 34, 11, 0.95)), url('../img/carousel-2.jpg') center center / cover no-repeat !important;
 }

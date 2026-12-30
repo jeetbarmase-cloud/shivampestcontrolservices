@@ -22,48 +22,68 @@
 
     <style>
         body {
-            background-color: #0b140f;
-            color: #e2e8f0;
+            background-color: #f3f9f3;
+            color: #0f172a;
             font-family: 'Open Sans', sans-serif;
             min-height: 100vh;
         }
 
         .dashboard-header {
-            background: #112017;
-            border-bottom: 1px solid rgba(38, 212, 140, 0.25);
+            background: linear-gradient(90deg, #073913 0%, #0d541e 50%, #073913 100%);
+            border-bottom: 4px solid #f5df18;
             padding: 14px 0;
             position: sticky;
             top: 0;
             z-index: 1000;
+            box-shadow: 0 4px 16px rgba(6, 48, 16, 0.25);
+        }
+
+        .dashboard-header .text-primary {
+            color: #f5df18 !important;
+        }
+
+        .dashboard-header .btn-primary {
+            background: #f5df18 !important;
+            border-color: #f5df18 !important;
+            color: #063812 !important;
         }
 
         .admin-card {
-            background: #13241b;
-            border: 1px solid rgba(38, 212, 140, 0.22);
-            border-radius: 14px;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+            background: #ffffff;
+            border: 1px solid #d5e8d8;
+            border-radius: 16px;
+            box-shadow: 0 10px 24px rgba(10, 70, 24, 0.08);
+            overflow: hidden;
         }
 
         .card-header-custom {
-            background: #0d1a12;
-            border-bottom: 1px solid rgba(38, 212, 140, 0.22);
+            background: linear-gradient(135deg, #0b5a1e 0%, #063812 100%);
+            border-bottom: 3px solid #f5df18;
             padding: 14px 20px;
-            border-top-left-radius: 14px;
-            border-top-right-radius: 14px;
+            border-top-left-radius: 15px;
+            border-top-right-radius: 15px;
+        }
+
+        .card-header-custom .text-primary {
+            color: #f5df18 !important;
         }
 
         .form-label {
             font-size: 13px;
-            font-weight: 600;
-            color: #d1fae5;
+            font-weight: 700;
+            color: #0a4618;
             margin-bottom: 5px;
+        }
+
+        .form-label .text-primary {
+            color: #146b24 !important;
         }
 
         .form-control-custom,
         .form-select-custom {
-            background-color: #0b140f !important;
-            border: 1px solid rgba(38, 212, 140, 0.3) !important;
-            color: #ffffff !important;
+            background-color: #f8fbf8 !important;
+            border: 1px solid #c5dfc9 !important;
+            color: #0f172a !important;
             border-radius: 8px;
             padding: 9px 13px;
             font-size: 14px;
@@ -71,8 +91,9 @@
 
         .form-control-custom:focus,
         .form-select-custom:focus {
-            border-color: #26D48C !important;
-            box-shadow: 0 0 0 0.2rem rgba(38, 212, 140, 0.25) !important;
+            border-color: #1ea627 !important;
+            background-color: #ffffff !important;
+            box-shadow: 0 0 0 0.2rem rgba(30, 166, 39, 0.2) !important;
         }
 
         .form-control-custom::placeholder {
@@ -80,14 +101,14 @@
         }
 
         .table-custom {
-            color: #e2e8f0;
+            color: #0f172a;
             margin-bottom: 0;
         }
 
         .table-custom th {
-            background: #0d1a12;
-            border-bottom: 2px solid rgba(38, 212, 140, 0.35);
-            color: #26D48C;
+            background: #eaf6ec;
+            border-bottom: 2px solid #0b5a1e;
+            color: #063812;
             font-weight: 700;
             padding: 12px 14px;
             text-transform: uppercase;
@@ -97,21 +118,35 @@
         }
 
         .table-custom td {
-            background: #13241b;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            background: #ffffff;
+            border-bottom: 1px solid #e5efe7;
             padding: 12px 14px;
             vertical-align: middle;
             font-size: 13.5px;
+            color: #1e293b;
+        }
+
+        .table-custom td .text-white {
+            color: #0f172a !important;
+        }
+
+        .table-custom td .text-light {
+            color: #334155 !important;
+        }
+
+        .table-custom td .btn-outline-light {
+            color: #0a4618 !important;
+            border-color: #c5dfc9 !important;
         }
 
         .table-custom tr:hover td {
-            background: #182e22;
+            background: #f4fbf5;
         }
 
         .badge-service-tag {
-            background: rgba(38, 212, 140, 0.15);
-            color: #26D48C;
-            border: 1px solid rgba(38, 212, 140, 0.35);
+            background: #eaf6ec;
+            color: #0a4618;
+            border: 1px solid #b9dfc0;
             padding: 4px 10px;
             border-radius: 20px;
             font-size: 12px;
@@ -121,9 +156,9 @@
         }
 
         .badge-paid {
-            background: rgba(16, 185, 129, 0.2);
-            color: #6ee7b7;
-            border: 1px solid rgba(16, 185, 129, 0.4);
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
             padding: 4px 9px;
             border-radius: 20px;
             font-size: 11.5px;
@@ -131,9 +166,9 @@
         }
 
         .badge-pending {
-            background: rgba(239, 68, 68, 0.2);
-            color: #fca5a5;
-            border: 1px solid rgba(239, 68, 68, 0.4);
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
             padding: 4px 9px;
             border-radius: 20px;
             font-size: 11.5px;
@@ -141,9 +176,9 @@
         }
 
         .badge-partial {
-            background: rgba(245, 158, 11, 0.2);
-            color: #fcd34d;
-            border: 1px solid rgba(245, 158, 11, 0.4);
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fcd34d;
             padding: 4px 9px;
             border-radius: 20px;
             font-size: 11.5px;
@@ -151,9 +186,9 @@
         }
 
         .badge-provider {
-            background: rgba(14, 165, 233, 0.15);
-            color: #7dd3fc;
-            border: 1px solid rgba(14, 165, 233, 0.35);
+            background: #e0f2fe;
+            color: #075985;
+            border: 1px solid #7dd3fc;
             padding: 4px 9px;
             border-radius: 20px;
             font-size: 12px;
@@ -163,10 +198,40 @@
         }
 
         .stat-mini-card {
-            background: #0d1a12;
-            border: 1px solid rgba(38, 212, 140, 0.2);
-            border-radius: 10px;
-            padding: 12px 16px;
+            background: #ffffff;
+            border: 1px solid #d5e8d8;
+            border-left: 4px solid #0b5a1e;
+            border-radius: 12px;
+            padding: 14px 16px;
+            box-shadow: 0 4px 14px rgba(10, 70, 24, 0.06);
+        }
+
+        .stat-mini-card .text-white {
+            color: #0a4618 !important;
+        }
+
+        .stat-mini-card .text-primary {
+            color: #146b24 !important;
+        }
+
+        #saveEntryBtn {
+            background: linear-gradient(135deg, #136d25 0%, #094516 100%) !important;
+            color: #ffffff !important;
+            border: none;
+        }
+
+        #saveEntryBtn:hover {
+            color: #f5df18 !important;
+        }
+
+        #dbStatusStrip {
+            background: #ffffff !important;
+            border: 1px solid #b9dfc0 !important;
+            box-shadow: 0 4px 12px rgba(10, 70, 24, 0.06);
+        }
+
+        #dbSyncStatusText {
+            color: #334155 !important;
         }
     </style>
 </head>
@@ -199,7 +264,7 @@
 
     <div class="container-fluid px-3 px-md-4 py-4">
         <!-- Excel Database Sync Status Strip -->
-        <div class="d-flex flex-wrap justify-content-between align-items-center p-2 px-3 rounded-3 mb-4 border border-success border-opacity-25" style="background: #0d1a12 !important;">
+        <div id="dbStatusStrip" class="d-flex flex-wrap justify-content-between align-items-center p-2 px-3 rounded-3 mb-4">
             <div class="d-flex align-items-center flex-wrap gap-2">
                 <span id="dbStatusBadge" class="badge bg-success text-dark px-3 py-2 rounded-pill font-monospace fw-bold">
                     <i class="fas fa-file-excel me-1"></i> Excel Database: <span id="dbFileName">service_database.xlsx</span>
@@ -215,7 +280,7 @@
                 <a href="/api/download_database" download="service_database.xlsx" class="btn btn-success btn-sm rounded-pill px-3 fw-bold" id="downloadDbBtn" title="Download the live Excel database file">
                     <i class="fas fa-download me-1"></i> Download .xlsx
                 </a>
-                <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3 text-light" onclick="triggerExcelUpload()" title="Upload and replace with an existing Excel file">
+                <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3" onclick="triggerExcelUpload()" title="Upload and replace with an existing Excel file">
                     <i class="fas fa-upload me-1"></i> Upload .xlsx
                 </button>
                 <input type="file" id="excelUploadInput" accept=".xlsx,.xls" style="display:none;" onchange="handleExcelUpload(event)">
@@ -270,7 +335,7 @@
                         <h5 class="text-white fw-bold mb-0" id="formHeaderTitle">
                             <i class="fas fa-plus-circle text-primary me-2"></i>New Service Entry
                         </h5>
-                        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 text-light small" onclick="resetEntryForm()">Reset</button>
+                        <button type="button" class="btn btn-sm btn-outline-light py-0 px-2 small" onclick="resetEntryForm()">Reset</button>
                     </div>
                     <div class="p-3 p-md-4">
                         <form id="serviceEntryForm" onsubmit="saveServiceEntry(event)">
@@ -351,7 +416,7 @@
                                 <button type="submit" id="saveEntryBtn" class="btn btn-primary fw-bold text-dark rounded-pill py-2">
                                     <i class="fas fa-save me-1"></i> Save Service Entry
                                 </button>
-                                <button type="button" id="cancelEditBtn" class="btn btn-outline-secondary btn-sm text-light rounded-pill d-none" onclick="resetEntryForm()">
+                                <button type="button" id="cancelEditBtn" class="btn btn-outline-danger btn-sm rounded-pill d-none" onclick="resetEntryForm()">
                                     Cancel Edit
                                 </button>
                             </div>

@@ -11,8 +11,7 @@
     <!-- Google Web Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com/">
     <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&amp;family=Open+Sans:wght@400;500;600;700&amp;family=Poppins:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
 
     <!-- Icon Font Stylesheet -->
     <link href="./lib/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
@@ -26,97 +25,110 @@
 
     <style>
         body {
-            background: linear-gradient(135deg, #09120e 0%, #13241b 50%, #08100c 100%);
+            background:
+                linear-gradient(135deg, rgba(6, 48, 16, 0.88) 0%, rgba(11, 74, 27, 0.82) 55%, rgba(5, 34, 11, 0.94) 100%),
+                url('./img/hero-pest-banner.jpg') center center / cover no-repeat fixed;
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-family: 'Nunito', sans-serif;
+            font-family: 'Poppins', 'Nunito', sans-serif;
             padding: 20px;
         }
 
         .login-card {
-            background: rgba(18, 32, 24, 0.95);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(38, 212, 140, 0.3);
-            border-radius: 20px;
-            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5), 0 0 30px rgba(38, 212, 140, 0.15);
+            background: #ffffff;
+            border: 2px solid #c5e3c9;
+            border-radius: 22px;
+            box-shadow: 0 25px 55px rgba(0, 0, 0, 0.45);
             width: 100%;
             max-width: 460px;
             overflow: hidden;
-            transition: transform 0.3s ease;
+            color: #0f172a;
         }
 
         .login-header {
-            background: linear-gradient(135deg, rgba(38, 212, 140, 0.15) 0%, rgba(13, 20, 16, 0.6) 100%);
-            border-bottom: 1px solid rgba(38, 212, 140, 0.2);
-            padding: 30px 25px 20px;
+            background: linear-gradient(135deg, #0b5a1e 0%, #063812 100%);
+            border-bottom: 4px solid #f5df18;
+            padding: 28px 25px 22px;
             text-align: center;
         }
 
         .login-logo {
             height: 60px;
             margin-bottom: 12px;
-            filter: drop-shadow(0 2px 8px rgba(38, 212, 140, 0.3));
         }
 
         .shield-badge {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 54px;
-            height: 54px;
+            width: 58px;
+            height: 58px;
             border-radius: 50%;
-            background: rgba(38, 212, 140, 0.15);
-            border: 1px solid rgba(38, 212, 140, 0.4);
-            margin-bottom: 10px;
+            background: #f5df18;
+            color: #063812;
+            margin-bottom: 12px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+        }
+
+        .shield-badge i {
+            color: #063812 !important;
+        }
+
+        .form-label {
+            color: #0a4618 !important;
         }
 
         .form-control {
-            background-color: #0b140f !important;
-            border: 1px solid rgba(38, 212, 140, 0.3) !important;
-            color: #ffffff !important;
+            background-color: #f8fbf8 !important;
+            border: 1px solid #c5dfc9 !important;
+            color: #0f172a !important;
             padding: 12px 15px;
             font-size: 15px;
         }
 
         .form-control:focus {
-            border-color: #26D48C !important;
-            box-shadow: 0 0 0 0.25rem rgba(38, 212, 140, 0.25) !important;
+            border-color: #1ea627 !important;
+            box-shadow: 0 0 0 0.22rem rgba(30, 166, 39, 0.2) !important;
+            background-color: #ffffff !important;
         }
 
         .input-group-text {
-            background-color: #0b140f !important;
-            border: 1px solid rgba(38, 212, 140, 0.3) !important;
-            color: #26D48C !important;
+            background-color: #eaf6ec !important;
+            border: 1px solid #c5dfc9 !important;
+            color: #0a4618 !important;
             padding: 12px 15px;
         }
 
+        .btn-toggle-pass {
+            background-color: #eaf6ec;
+            border: 1px solid #c5dfc9;
+            color: #0a4618;
+        }
+
         .btn-login {
-            background-color: #26D48C;
-            color: #08100c;
+            background: linear-gradient(135deg, #136d25 0%, #094516 100%);
+            color: #ffffff;
             font-weight: 700;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.4px;
             padding: 12px;
             border-radius: 50px;
             border: none;
-            transition: all 0.3s ease;
+            transition: all 0.25s ease;
         }
 
         .btn-login:hover {
-            background-color: #1eb977;
-            color: #000;
+            background: linear-gradient(135deg, #1b8c32 0%, #0d541e 100%);
+            color: #f5df18;
             transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(38, 212, 140, 0.4);
+            box-shadow: 0 10px 22px rgba(10, 70, 24, 0.35);
         }
 
-        .demo-box {
-            background: rgba(38, 212, 140, 0.08);
-            border: 1px dashed rgba(38, 212, 140, 0.35);
-            border-radius: 10px;
-            padding: 10px 14px;
-            color: #d1fae5;
-            font-size: 13px;
+        .login-footer-strip {
+            background: #f2faf3;
+            border-top: 1px solid #d5e8d8;
+            color: #334155;
         }
     </style>
 </head>
@@ -128,7 +140,7 @@
                 <i class="fas fa-shield-alt fa-2x text-primary"></i>
             </div>
             <h3 class="text-white fw-bold mb-1">Admin Portal</h3>
-            <p class="text-muted small mb-0">Shivam Pest Control Management System</p>
+            <p class="text-warning small fw-semibold mb-0">Shivam Pest Control Management System</p>
         </div>
 
         <div class="p-4 pt-4">
@@ -146,12 +158,12 @@
                 <div class="mb-3">
                     <div class="d-flex justify-content-between align-items-center mb-1">
                         <label for="pageAdminPass" class="form-label text-white small fw-bold mb-0">Password</label>
-                        <a href="javascript:void(0)" onclick="alert('Password reset link sent to master admin email.');" class="text-primary small text-decoration-none">Forgot?</a>
+                        <a href="javascript:void(0)" onclick="alert('Password reset link sent to master admin email.');" class="text-success small fw-semibold text-decoration-none">Forgot?</a>
                     </div>
                     <div class="input-group">
                         <span class="input-group-text"><i class="fas fa-lock"></i></span>
                         <input type="password" class="form-control" id="pageAdminPass" placeholder="••••••••" required autocomplete="current-password">
-                        <button class="btn btn-outline-secondary border-secondary text-light" type="button" onclick="togglePagePassword()">
+                        <button class="btn btn-toggle-pass" type="button" onclick="togglePagePassword()">
                             <i class="fas fa-eye" id="pagePassIcon"></i>
                         </button>
                     </div>
@@ -159,7 +171,7 @@
 
                 <div class="form-check mb-4">
                     <input class="form-check-input" type="checkbox" id="rememberMeCheck" checked>
-                    <label class="form-check-label text-light small" for="rememberMeCheck">
+                    <label class="form-check-label text-dark small" for="rememberMeCheck">
                         Keep me signed in on this device
                     </label>
                 </div>
@@ -169,15 +181,15 @@
                 </button>
 
                 <div class="text-center pt-2">
-                    <a href="index.html" class="text-light small opacity-75 text-decoration-none hover-primary">
+                    <a href="index.html" class="text-success small fw-semibold text-decoration-none">
                         <i class="fas fa-arrow-left me-1"></i> Return to Homepage
                     </a>
                 </div>
             </form>
         </div>
         
-        <div class="py-2 text-center border-top border-dark bg-dark">
-            <span class="text-muted small"><i class="fas fa-lock me-1"></i> End-to-End Encrypted Session</span>
+        <div class="py-2 text-center login-footer-strip">
+            <span class="small"><i class="fas fa-lock me-1 text-success"></i> Secure Admin Portal</span>
         </div>
     </div>
 
