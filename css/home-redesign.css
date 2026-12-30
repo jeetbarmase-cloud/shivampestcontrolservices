@@ -79,13 +79,20 @@ body.spc-home .spc-font-heading {
 }
 
 /* ---------- 2. White Main Navbar ---------- */
+.spc-topbar > .container,
+.spc-navbar > .container {
+    max-width: 100%;
+    padding-left: 16px;
+    padding-right: 20px;
+}
+
 .spc-navbar {
     background: #ffffff;
     box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
     position: sticky;
     top: 0;
     z-index: 1030;
-    padding: 8px 0;
+    padding: 4px 0;
 }
 
 .spc-brand {
@@ -93,12 +100,15 @@ body.spc-home .spc-font-heading {
     align-items: center;
     text-decoration: none;
     gap: 10px;
+    margin: 0;
+    padding: 0;
 }
 
 .spc-brand img {
-    height: 54px;
+    height: 68px;
     width: auto;
     object-fit: contain;
+    display: block;
 }
 
 .spc-brand-text {
@@ -826,6 +836,14 @@ body.spc-home .copyright.bg-dark {
     background-color: #04220b !important;
 }
 
+body.spc-home .copyright img[src*="logo"] {
+    background: #ffffff;
+    padding: 3px 6px;
+    border-radius: 8px;
+    height: 54px !important;
+    width: auto;
+}
+
 body.spc-home .copyright .text-primary {
     color: var(--spc-yellow) !important;
 }
@@ -953,8 +971,15 @@ body.spc-home .floating-call-btn:hover {
     .spc-section-heading-lines::after {
         display: none;
     }
+    .spc-navbar > .container {
+        padding-left: 10px;
+        padding-right: 12px;
+    }
+    .spc-brand img {
+        height: 52px;
+    }
     .spc-brand-name {
-        font-size: 20px;
+        font-size: 19px;
     }
     .spc-brand-sub {
         font-size: 15px;
