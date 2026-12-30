@@ -423,22 +423,40 @@ Fast service, affordable pricing, and long-lasting protection you can trust.</p>
                 if (!email) return;
                 var btn = document.getElementById("newsletter-btn");
                 if (btn) { btn.disabled = true; btn.textContent = "Sending..."; }
-                fetch('/api/send_email', {
+                var emailReq = fetch('https://api.web3forms.com/submit', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        access_key: "835edbb7-33f8-40c6-ab27-9e6e50ef719e",
+                        subject: "New Newsletter Signup: " + email,
+                        from_name: "Shivam Pest Control Website",
+                        email: email,
+                        replyto: email,
+                        message: "New Newsletter Subscriber: " + email
+                    })
+                }).then(r => r.json()).catch(() => ({ success: false }));
+
+                var dbReq = fetch('/api/send_email', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         subject: "New Newsletter Signup: " + email,
                         replyTo: email,
+                        skipEmail: true,
                         body: "<b>Name:</b> Newsletter Subscriber<br><b>Email:</b> " + email + "<br><b>Subject:</b> Newsletter Signup"
                     })
-                })
-                .then(r => r.json())
-                .then(data => {
-                    if (data.status === "success") {
+                }).then(r => r.json()).catch(() => ({ status: "error" }));
+
+                Promise.all([emailReq, dbReq])
+                .then(([emailRes, dbRes]) => {
+                    if (emailRes.success || dbRes.status === "success") {
                         alert("Subscribed successfully! Thank you for joining Shivam Pest Control.");
                         document.getElementById("newsletter-email").value = "";
                     } else {
-                        alert("Could not subscribe: " + (data.message || "Please try again."));
+                        alert("Could not subscribe. Please try again later.");
                     }
                 })
                 .catch(() => alert("Could not reach the server. Please try again later."))

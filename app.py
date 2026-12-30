@@ -239,13 +239,14 @@ def send_email():
         db_error = str(db_err)
         print(f"[DB Warning] Could not auto-save inquiry: {db_err}")
 
-    # Send Notification Email:
-    # 1. Preferred on Vercel: Google Apps Script HTTPS Web App (port 443, never blocked by serverless hosts)
-    # 2. Fallback: Gmail SMTP SSL port 465 / STARTTLS port 587
+    # If frontend already dispatched email via Web3Forms (browser HTTPS API), skip slow SMTP fallback
     email_sent = False
     email_error = None
+    skip_email = bool(data.get('skipEmail'))
 
-    if GAS_EMAIL_URL:
+    if skip_email:
+        email_sent = True
+    elif GAS_EMAIL_URL:
         try:
             payload = json.dumps({
                 "subject": subject,

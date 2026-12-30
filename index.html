@@ -964,7 +964,30 @@
                 submitBtn.textContent = "SENDING...";
             }
 
-            fetch('/api/send_email', {
+            // 1. Send email directly via Web3Forms (official browser HTTPS API -> shivampestcontrolservices@gmail.com)
+            var web3Payload = {
+                access_key: "835edbb7-33f8-40c6-ab27-9e6e50ef719e",
+                subject: "New Service Request: " + serviceType,
+                from_name: "Shivam Pest Control Website",
+                name: name,
+                phone: phone,
+                email: email,
+                service: serviceType,
+                replyto: email,
+                message: "Service Type: " + serviceType + "\nName: " + name + "\nPhone: " + phone + "\nEmail: " + email
+            };
+
+            var emailReq = fetch('https://api.web3forms.com/submit', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify(web3Payload)
+            }).then(r => r.json()).catch(() => ({ success: false }));
+
+            // 2. Save enquiry record to Firebase Firestore via backend API
+            var dbReq = fetch('/api/send_email', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -972,19 +995,21 @@
                 body: JSON.stringify({
                     subject: "New Service Request: " + serviceType,
                     body: ebody,
-                    replyTo: email
+                    replyTo: email,
+                    skipEmail: true
                 })
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.status === "success") {
+            }).then(r => r.json()).catch(() => ({ status: "error" }));
+
+            Promise.all([emailReq, dbReq])
+            .then(([emailRes, dbRes]) => {
+                if (emailRes.success || dbRes.status === "success") {
                     alert("Thank you! Your service request has been submitted successfully. Our team will contact you shortly.");
                     document.getElementById("service-type").selectedIndex = 0;
                     document.getElementById("service-name").value = "";
                     document.getElementById("service-phone").value = "";
                     document.getElementById("service-email").value = "";
                 } else {
-                    alert("Error sending message: " + (data.message || "Please try again later."));
+                    alert("Could not submit your request. Please call us at 9685591545 or WhatsApp us.");
                 }
             })
             .catch(error => {
