@@ -10,7 +10,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com/">
     <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&amp;display=swap"
+        rel="stylesheet">
 
     <!-- Icon Font Stylesheet -->
     <link href="./lib/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
@@ -243,8 +244,11 @@
             <div class="d-flex justify-content-between align-items-center">
                 <div class="d-flex align-items-center">
                     <a href="index.html" class="d-flex align-items-center text-decoration-none me-3">
-                        <img src="img/logo-trim.png" alt="Logo" style="height: 52px; background: #ffffff; padding: 3px 6px; border-radius: 8px;" class="me-2">
-                        <h4 class="text-primary mb-0 fw-bold d-none d-sm-block">Shivam Pest <span class="text-white">Control</span></h4>
+                        <img src="img/logo-trim.png" alt="Logo"
+                            style="height: 52px; background: #ffffff; padding: 3px 6px; border-radius: 8px;"
+                            class="me-2">
+                        <h4 class="text-primary mb-0 fw-bold d-none d-sm-block">Shivam Pest <span
+                                class="text-white">Control</span></h4>
                     </a>
                     <span class="badge bg-dark border border-primary text-primary px-3 py-1 rounded-pill small">
                         <i class="fas fa-shield-alt me-1"></i> Admin Portal
@@ -254,7 +258,8 @@
                     <a href="index.html" class="btn btn-outline-light btn-sm rounded-pill px-3">
                         <i class="fas fa-arrow-left me-1"></i> Back to Website
                     </a>
-                    <button type="button" onclick="handleLogout()" class="btn btn-primary btn-sm rounded-pill px-3 text-dark fw-bold">
+                    <button type="button" onclick="handleLogout()"
+                        class="btn btn-primary btn-sm rounded-pill px-3 text-dark fw-bold">
                         <i class="fas fa-sign-out-alt me-1"></i> Logout
                     </button>
                 </div>
@@ -264,26 +269,35 @@
 
     <div class="container-fluid px-3 px-md-4 py-4">
         <!-- Excel Database Sync Status Strip -->
-        <div id="dbStatusStrip" class="d-flex flex-wrap justify-content-between align-items-center p-2 px-3 rounded-3 mb-4">
+        <div id="dbStatusStrip"
+            class="d-flex flex-wrap justify-content-between align-items-center p-2 px-3 rounded-3 mb-4">
             <div class="d-flex align-items-center flex-wrap gap-2">
-                <span id="dbStatusBadge" class="badge bg-success text-dark px-3 py-2 rounded-pill font-monospace fw-bold">
-                    <i class="fas fa-file-excel me-1"></i> Excel Database: <span id="dbFileName">service_database.xlsx</span>
+                <span id="dbStatusBadge"
+                    class="badge bg-success text-dark px-3 py-2 rounded-pill font-monospace fw-bold">
+                    <i class="fas fa-file-excel me-1"></i> Excel Database: <span
+                        id="dbFileName">service_database.xlsx</span>
                 </span>
                 <span id="dbSyncStatusText" class="text-light small opacity-75">
-                    <i class="fas fa-check-circle text-success small me-1"></i> Auto-saving records directly to project Excel file.
+                    <i class="fas fa-check-circle text-success small me-1"></i> Auto-saving records directly to project
+                    Excel file.
                 </span>
             </div>
             <div class="d-flex align-items-center gap-2 mt-2 mt-md-0 flex-wrap">
-                <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3" onclick="syncFromExcelBackend(true)" title="Fetch latest data from Excel file">
+                <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3"
+                    onclick="syncFromExcelBackend(true)" title="Fetch latest data from Excel file">
                     <i class="fas fa-sync-alt me-1" id="syncIcon"></i> Reload Excel DB
                 </button>
-                <a href="/api/download_database" download="service_database.xlsx" class="btn btn-success btn-sm rounded-pill px-3 fw-bold" id="downloadDbBtn" title="Download the live Excel database file">
+                <a href="/api/download_database" download="service_database.xlsx"
+                    class="btn btn-success btn-sm rounded-pill px-3 fw-bold" id="downloadDbBtn"
+                    title="Download the live Excel database file">
                     <i class="fas fa-download me-1"></i> Download .xlsx
                 </a>
-                <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3" onclick="triggerExcelUpload()" title="Upload and replace with an existing Excel file">
+                <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3"
+                    onclick="triggerExcelUpload()" title="Upload and replace with an existing Excel file">
                     <i class="fas fa-upload me-1"></i> Upload .xlsx
                 </button>
-                <input type="file" id="excelUploadInput" accept=".xlsx,.xls" style="display:none;" onchange="handleExcelUpload(event)">
+                <input type="file" id="excelUploadInput" accept=".xlsx,.xls" style="display:none;"
+                    onchange="handleExcelUpload(event)">
             </div>
         </div>
 
@@ -292,7 +306,8 @@
             <div class="col-6 col-md-3">
                 <div class="stat-mini-card d-flex justify-content-between align-items-center">
                     <div>
-                        <div class="text-muted small text-uppercase fw-bold" style="font-size: 11px;">Total Entries</div>
+                        <div class="text-muted small text-uppercase fw-bold" style="font-size: 11px;">Total Entries
+                        </div>
                         <h4 class="text-white fw-bold mb-0 mt-1" id="statTotalEntries">0</h4>
                     </div>
                     <i class="fas fa-clipboard-list fa-2x text-primary opacity-50"></i>
@@ -301,7 +316,8 @@
             <div class="col-6 col-md-3">
                 <div class="stat-mini-card d-flex justify-content-between align-items-center">
                     <div>
-                        <div class="text-muted small text-uppercase fw-bold" style="font-size: 11px;">Total Payments</div>
+                        <div class="text-muted small text-uppercase fw-bold" style="font-size: 11px;">Total Payments
+                        </div>
                         <h4 class="text-white fw-bold mb-0 mt-1" id="statTotalPayment">₹0</h4>
                     </div>
                     <i class="fas fa-rupee-sign fa-2x text-primary opacity-50"></i>
@@ -319,7 +335,8 @@
             <div class="col-6 col-md-3">
                 <div class="stat-mini-card d-flex justify-content-between align-items-center">
                     <div>
-                        <div class="text-muted small text-uppercase fw-bold" style="font-size: 11px;">Pending Amount</div>
+                        <div class="text-muted small text-uppercase fw-bold" style="font-size: 11px;">Pending Amount
+                        </div>
                         <h4 class="text-danger fw-bold mb-0 mt-1" id="statPendingAmount">₹0</h4>
                     </div>
                     <i class="fas fa-hourglass-half fa-2x text-danger opacity-50"></i>
@@ -335,7 +352,8 @@
                         <h5 class="text-white fw-bold mb-0" id="formHeaderTitle">
                             <i class="fas fa-plus-circle text-primary me-2"></i>New Service Entry
                         </h5>
-                        <button type="button" class="btn btn-sm btn-outline-light py-0 px-2 small" onclick="resetEntryForm()">Reset</button>
+                        <button type="button" class="btn btn-sm btn-outline-light py-0 px-2 small"
+                            onclick="resetEntryForm()">Reset</button>
                     </div>
                     <div class="p-3 p-md-4">
                         <form id="serviceEntryForm" onsubmit="saveServiceEntry(event)">
@@ -344,9 +362,11 @@
                             <!-- Customer Name -->
                             <div class="mb-3">
                                 <label class="form-label" for="customerName">
-                                    <i class="fas fa-user text-primary me-1"></i> Customer Name <span class="text-danger">*</span>
+                                    <i class="fas fa-user text-primary me-1"></i> Customer Name <span
+                                        class="text-danger">*</span>
                                 </label>
-                                <input type="text" class="form-control form-control-custom" id="customerName" placeholder="Enter customer full name" required>
+                                <input type="text" class="form-control form-control-custom" id="customerName"
+                                    placeholder="Enter customer full name" required>
                             </div>
 
                             <!-- Customer Phone / Contact -->
@@ -354,13 +374,15 @@
                                 <label class="form-label" for="customerPhone">
                                     <i class="fas fa-phone-alt text-primary me-1"></i> Customer Phone
                                 </label>
-                                <input type="tel" class="form-control form-control-custom" id="customerPhone" placeholder="e.g. 9685591545">
+                                <input type="tel" class="form-control form-control-custom" id="customerPhone"
+                                    placeholder="e.g. 9685591545">
                             </div>
 
                             <!-- Service Type -->
                             <div class="mb-3">
                                 <label class="form-label" for="serviceType">
-                                    <i class="fas fa-spider text-primary me-1"></i> Service <span class="text-danger">*</span>
+                                    <i class="fas fa-spider text-primary me-1"></i> Service <span
+                                        class="text-danger">*</span>
                                 </label>
                                 <select class="form-select form-select-custom" id="serviceType" required>
                                     <option value="" disabled selected>Select Service...</option>
@@ -369,7 +391,8 @@
                                     <option value="Cockroach Control">Cockroach Control (कॉकरोच नियंत्रण)</option>
                                     <option value="Rodent Control">Rodent / Rat Control (चूहा नियंत्रण)</option>
                                     <option value="Mosquito Control">Mosquito & Fly Control (मच्छर नियंत्रण)</option>
-                                    <option value="Sanitization & Disinfection">Sanitization & Disinfection (सैनिटाइजेशन)</option>
+                                    <option value="Sanitization & Disinfection">Sanitization & Disinfection
+                                        (सैनिटाइजेशन)</option>
                                     <option value="Wood Borer Treatment">Wood Borer Treatment</option>
                                     <option value="General Pest Control">General Pest Control</option>
                                 </select>
@@ -378,7 +401,8 @@
                             <!-- Service Date -->
                             <div class="mb-3">
                                 <label class="form-label" for="serviceDate">
-                                    <i class="fas fa-calendar-alt text-primary me-1"></i> Service Date <span class="text-danger">*</span>
+                                    <i class="fas fa-calendar-alt text-primary me-1"></i> Service Date <span
+                                        class="text-danger">*</span>
                                 </label>
                                 <input type="date" class="form-control form-control-custom" id="serviceDate" required>
                             </div>
@@ -387,9 +411,11 @@
                             <div class="row g-2 mb-3">
                                 <div class="col-7">
                                     <label class="form-label" for="paymentAmount">
-                                        <i class="fas fa-rupee-sign text-primary me-1"></i> Payment (₹) <span class="text-danger">*</span>
+                                        <i class="fas fa-rupee-sign text-primary me-1"></i> Payment (₹) <span
+                                            class="text-danger">*</span>
                                     </label>
-                                    <input type="number" min="0" step="50" class="form-control form-control-custom" id="paymentAmount" placeholder="Amount (₹)" required>
+                                    <input type="number" min="0" step="50" class="form-control form-control-custom"
+                                        id="paymentAmount" placeholder="Amount (₹)" required>
                                 </div>
                                 <div class="col-5">
                                     <label class="form-label" for="paymentStatus">
@@ -406,17 +432,22 @@
                             <!-- Who Gave Service (Technician / Staff) -->
                             <div class="mb-4">
                                 <label class="form-label" for="serviceProvider">
-                                    <i class="fas fa-user-check text-primary me-1"></i> Who Gave Service (Technician / Staff) <span class="text-danger">*</span>
+                                    <i class="fas fa-user-check text-primary me-1"></i> Who Gave Service (Technician /
+                                    Staff) <span class="text-danger">*</span>
                                 </label>
-                                <input type="text" class="form-control form-control-custom" id="serviceProvider" placeholder="e.g. Shivam / Rajesh / Amit" required>
+                                <input type="text" class="form-control form-control-custom" id="serviceProvider"
+                                    placeholder="e.g. Shubham /shivam  / Jitendra" required>
                             </div>
 
                             <!-- Action Buttons -->
                             <div class="d-grid gap-2">
-                                <button type="submit" id="saveEntryBtn" class="btn btn-primary fw-bold text-dark rounded-pill py-2">
+                                <button type="submit" id="saveEntryBtn"
+                                    class="btn btn-primary fw-bold text-dark rounded-pill py-2">
                                     <i class="fas fa-save me-1"></i> Save Service Entry
                                 </button>
-                                <button type="button" id="cancelEditBtn" class="btn btn-outline-danger btn-sm rounded-pill d-none" onclick="resetEntryForm()">
+                                <button type="button" id="cancelEditBtn"
+                                    class="btn btn-outline-danger btn-sm rounded-pill d-none"
+                                    onclick="resetEntryForm()">
                                     Cancel Edit
                                 </button>
                             </div>
@@ -433,7 +464,9 @@
                             <i class="fas fa-list-alt text-primary me-2"></i>Service Records
                         </h5>
                         <div class="d-flex gap-2 flex-wrap">
-                            <input type="text" id="tableSearch" onkeyup="filterEntries()" class="form-control form-control-sm form-control-custom" placeholder="Search customer, service, staff..." style="width: 200px;">
+                            <input type="text" id="tableSearch" onkeyup="filterEntries()"
+                                class="form-control form-control-sm form-control-custom"
+                                placeholder="Search customer, service, staff..." style="width: 200px;">
                             <button class="btn btn-sm btn-success rounded-pill px-3 fw-bold" onclick="exportExcel()">
                                 <i class="fas fa-file-excel me-1"></i> Export Excel (.xlsx)
                             </button>
@@ -569,7 +602,7 @@
                 }
             }
             var updated = false;
-            list.forEach(function(item) {
+            list.forEach(function (item) {
                 var normalized = formatDateToDMY(item.serviceDate);
                 if (item.serviceDate !== normalized) {
                     item.serviceDate = normalized;
@@ -588,7 +621,7 @@
         }
 
         // Set default date picker to today and sync from Excel DB
-        document.addEventListener("DOMContentLoaded", function() {
+        document.addEventListener("DOMContentLoaded", function () {
             var today = new Date().toISOString().split("T")[0];
             var dateElem = document.getElementById("serviceDate");
             if (dateElem) dateElem.value = today;
@@ -675,7 +708,7 @@
             var paidAmount = 0;
             var pendingAmount = 0;
 
-            entries.forEach(function(item, index) {
+            entries.forEach(function (item, index) {
                 var amt = parseFloat(item.paymentAmount) || 0;
                 totalAmount += amt;
 
@@ -779,7 +812,7 @@
             // Also update localStorage immediately for instant UI response
             var entries = getEntries();
             if (editId) {
-                var index = entries.findIndex(function(e) { return e.id === editId; });
+                var index = entries.findIndex(function (e) { return e.id === editId; });
                 if (index !== -1) {
                     entries[index] = Object.assign({}, entries[index], payload);
                 }
@@ -817,7 +850,7 @@
 
         function editEntry(id) {
             var entries = getEntries();
-            var entry = entries.find(function(e) { return e.id === id; });
+            var entry = entries.find(function (e) { return e.id === id; });
             if (!entry) return;
 
             document.getElementById("entryEditId").value = entry.id;
@@ -838,10 +871,10 @@
 
         async function deleteEntry(id) {
             if (!confirm("Are you sure you want to delete this service record from Excel database?")) return;
-            
+
             // Remove from local cache immediately
             var entries = getEntries();
-            entries = entries.filter(function(e) { return e.id !== id; });
+            entries = entries.filter(function (e) { return e.id !== id; });
             setEntries(entries);
             renderEntriesTable();
 
@@ -907,7 +940,7 @@
         function filterEntries() {
             var query = document.getElementById("tableSearch").value.toLowerCase();
             var rows = document.querySelectorAll("#entriesTableBody tr");
-            rows.forEach(function(row) {
+            rows.forEach(function (row) {
                 var text = row.textContent.toLowerCase();
                 row.style.display = text.indexOf(query) > -1 ? "" : "none";
             });
@@ -917,7 +950,7 @@
         function exportExcel() {
             // First check if download from server is available
             window.location.href = "/api/download_database";
-            setTimeout(function() {
+            setTimeout(function () {
                 // If browser didn't navigate or user is running static file, fall back to SheetJS
                 fallbackExportExcel();
             }, 1000);
@@ -930,7 +963,7 @@
             }
 
             if (typeof XLSX !== "undefined") {
-                var excelData = entries.map(function(e, idx) {
+                var excelData = entries.map(function (e, idx) {
                     var amt = parseFloat(e.paymentAmount) || 0;
                     return {
                         "S.No": idx + 1,
@@ -947,9 +980,9 @@
 
                 var ws = XLSX.utils.json_to_sheet(excelData);
                 ws['!cols'] = [
-                    { wch: 8 },   { wch: 14 },  { wch: 24 },
-                    { wch: 16 },  { wch: 30 },  { wch: 16 },
-                    { wch: 18 },  { wch: 16 },  { wch: 24 }
+                    { wch: 8 }, { wch: 14 }, { wch: 24 },
+                    { wch: 16 }, { wch: 30 }, { wch: 16 },
+                    { wch: 18 }, { wch: 16 }, { wch: 24 }
                 ];
 
                 var wb = XLSX.utils.book_new();
