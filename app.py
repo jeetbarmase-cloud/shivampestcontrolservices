@@ -1,6 +1,8 @@
+import json
 import os
 import re
 import smtplib
+import urllib.request
 from datetime import datetime
 from email.mime.text import MIMEText
 from flask import Flask, request, jsonify, send_file
@@ -9,7 +11,8 @@ import firebase_db
 
 app = Flask(__name__, static_folder='.', static_url_path='')
 
-# Configuration for SMTP (set SMTP_USERNAME and SMTP_PASSWORD in Vercel Environment Variables)
+# Email configuration (Vercel blocks raw SMTP; set GAS_EMAIL_URL for reliable HTTPS delivery via Google Apps Script)
+GAS_EMAIL_URL = os.environ.get('GAS_EMAIL_URL', "").strip()
 SMTP_SERVER = "smtp.gmail.com"
 SMTP_PORT = 465
 SMTP_USERNAME = os.environ.get('SMTP_USERNAME', "shivampestcontrolservices@gmail.com").strip()
@@ -188,11 +191,12 @@ def extract_form_field(pattern, text):
 
 @app.route('/api/email_status', methods=['GET'])
 def email_status():
-    """Safe diagnostic endpoint showing whether SMTP and Firebase env vars are configured (no secrets exposed)."""
+    """Safe diagnostic endpoint showing whether email and Firebase env vars are configured (no secrets exposed)."""
     return jsonify({
         "smtp_username": SMTP_USERNAME,
         "smtp_username_set": bool(os.environ.get('SMTP_USERNAME')),
         "smtp_password_set": bool(SMTP_PASSWORD),
+        "gas_email_url_set": bool(GAS_EMAIL_URL),
         "firebase_configured": USE_FIREBASE,
         "db_source": DB_SOURCE
     })
@@ -235,36 +239,65 @@ def send_email():
         db_error = str(db_err)
         print(f"[DB Warning] Could not auto-save inquiry: {db_err}")
 
-    # Send Notification Email via Gmail SMTP (SSL port 465 with fallback to STARTTLS port 587)
-    msg = MIMEText(body, 'html')
-    msg['Subject'] = subject
-    msg['From'] = SMTP_USERNAME
-    msg['To'] = SMTP_USERNAME
-    if cust_email and '@' in cust_email:
-        msg['Reply-To'] = cust_email
-
+    # Send Notification Email:
+    # 1. Preferred on Vercel: Google Apps Script HTTPS Web App (port 443, never blocked by serverless hosts)
+    # 2. Fallback: Gmail SMTP SSL port 465 / STARTTLS port 587
     email_sent = False
     email_error = None
-    if not SMTP_PASSWORD:
-        email_error = "SMTP_PASSWORD environment variable is not set."
-    else:
+
+    if GAS_EMAIL_URL:
         try:
-            with smtplib.SMTP_SSL(SMTP_SERVER, 465, timeout=10) as server:
-                server.login(SMTP_USERNAME, SMTP_PASSWORD)
-                server.sendmail(SMTP_USERNAME, [SMTP_USERNAME], msg.as_string())
-            email_sent = True
-        except Exception as ssl_err:
+            payload = json.dumps({
+                "subject": subject,
+                "body": body,
+                "replyTo": cust_email if (cust_email and '@' in cust_email) else ""
+            }).encode('utf-8')
+            req = urllib.request.Request(
+                GAS_EMAIL_URL,
+                data=payload,
+                headers={"Content-Type": "application/json"},
+                method="POST"
+            )
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                resp_status = getattr(resp, 'status', 200)
+                if 200 <= resp_status < 400:
+                    email_sent = True
+                else:
+                    email_error = f"GAS HTTP {resp_status}"
+        except Exception as gas_err:
+            email_error = f"GAS: {gas_err}"
+            print(f"Failed to send email via GAS: {gas_err}")
+
+    if not email_sent:
+        msg = MIMEText(body, 'html')
+        msg['Subject'] = subject
+        msg['From'] = SMTP_USERNAME
+        msg['To'] = SMTP_USERNAME
+        if cust_email and '@' in cust_email:
+            msg['Reply-To'] = cust_email
+
+        if not SMTP_PASSWORD:
+            if not email_error:
+                email_error = "Neither GAS_EMAIL_URL nor SMTP_PASSWORD is set."
+        else:
             try:
-                with smtplib.SMTP(SMTP_SERVER, 587, timeout=10) as server:
-                    server.ehlo()
-                    server.starttls()
-                    server.ehlo()
+                with smtplib.SMTP_SSL(SMTP_SERVER, 465, timeout=10) as server:
                     server.login(SMTP_USERNAME, SMTP_PASSWORD)
                     server.sendmail(SMTP_USERNAME, [SMTP_USERNAME], msg.as_string())
                 email_sent = True
-            except Exception as tls_err:
-                email_error = f"SSL: {ssl_err} | TLS: {tls_err}"
-                print(f"Failed to send email: {email_error}")
+            except Exception as ssl_err:
+                try:
+                    with smtplib.SMTP(SMTP_SERVER, 587, timeout=10) as server:
+                        server.ehlo()
+                        server.starttls()
+                        server.ehlo()
+                        server.login(SMTP_USERNAME, SMTP_PASSWORD)
+                        server.sendmail(SMTP_USERNAME, [SMTP_USERNAME], msg.as_string())
+                    email_sent = True
+                except Exception as tls_err:
+                    smtp_err = f"SSL: {ssl_err} | TLS: {tls_err}"
+                    email_error = f"{email_error} | {smtp_err}" if email_error else smtp_err
+                    print(f"Failed to send email: {email_error}")
 
     if saved_to_db and email_sent:
         return jsonify({
