@@ -186,6 +186,17 @@ def extract_form_field(pattern, text):
     match = re.search(pattern, text, re.IGNORECASE)
     return match.group(1).strip() if match else ""
 
+@app.route('/api/email_status', methods=['GET'])
+def email_status():
+    """Safe diagnostic endpoint showing whether SMTP and Firebase env vars are configured (no secrets exposed)."""
+    return jsonify({
+        "smtp_username": SMTP_USERNAME,
+        "smtp_username_set": bool(os.environ.get('SMTP_USERNAME')),
+        "smtp_password_set": bool(SMTP_PASSWORD),
+        "firebase_configured": USE_FIREBASE,
+        "db_source": DB_SOURCE
+    })
+
 @app.route('/api/send_email', methods=['POST'])
 def send_email():
     data = request.json or {}
